@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erpin - Trickcal: Chibi Go</title>
+<link rel="stylesheet" href="spine-player.css">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+  }
+
+  /* Stage: character anchored to the bottom-right of the screen. */
+  #stage {
+    position: fixed;
+    right: 3vw;
+    bottom: 0;
+    height: 52vh;
+    width: 38vw;
+    max-width: 620px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #stage canvas { display: block; }
+
+  /* Floating hint, auto-hides. */
+  #hint {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    font: 12px/1.5 "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+    background: rgba(20, 20, 30, .55);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 8px;
+    padding: 8px 12px;
+    backdrop-filter: blur(6px);
+    opacity: .85;
+    transition: opacity .6s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #hint.hidden { opacity: 0; }
+
+  /* Error card, shown only if assets fail to load. */
+  #error {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font: 13px/1.6 "Segoe UI", system-ui, sans-serif;
+    color: #ffd7d7;
+    background: rgba(60, 10, 20, .85);
+    border: 1px solid rgba(255, 120, 120, .4);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: none;
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+<div id="hint">Klik Erpin &rarr; animasi reaksi &nbsp;|&nbsp; Klik kanan &rarr; ganti skin &nbsp;|&nbsp; Tekan H &rarr; sembunyikan</div>
+<div id="error"></div>
+
+<script src="spine-player.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // Skin files shipped in ./assets (Base + Skin 1..5).
+  var SKINS = [
+    { id: "base", label: "Base",  skel: "assets/Erpin.skel",       atlas: "assets/Erpin.atlas" },
+    { id: "s1",   label: "Skin 1", skel: "assets/ErpinSkin1.skel",  atlas: "assets/ErpinSkin1.atlas" },
+    { id: "s2",   label: "Skin 2", skel: "assets/ErpinSkin2.skel",  atlas: "assets/ErpinSkin2.atlas" },
+    { id: "s3",   label: "Skin 3", skel: "assets/ErpinSkin3.skel",  atlas: "assets/ErpinSkin3.atlas" },
+    { id: "s4",   label: "Skin 4", skel: "assets/ErpinSkin4.skel",  atlas: "assets/ErpinSkin4.atlas" },
+    { id: "s5",   label: "Skin 5", skel: "assets/ErpinSkin5.skel",  atlas: "assets/ErpinSkin5.atlas" }
+  ];
+
+  // Reactions played when the character is clicked.
+  var REACTIONS = [
+    "Touch_Idle", "Pat_Idle", "Tickle_Idle", "Smash",
+    "Angry_1", "Shy", "Surprise", "Mouth_Eat"
+  ];
+
+  var IDLE = "Idle_1";
+
+  var stage = document.getElementById("stage");
+  var hint = document.getElementById("hint");
+  var errorBox = document.getElementById("error");
+
+  var player = null;
+  var skinIndex = 0;
+  var available = {};     // animation name -> true
+  var idleTimer = null;
+  var reactionIndex = 0;
+
+  function showError(msg) {
+    errorBox.style.display = "block";
+    errorBox.textContent = msg;
+  }
+
+  function loadSkin(index) {
+    skinIndex = ((index % SKINS.length) + SKINS.length) % SKINS.length;
+    var skin = SKINS[skinIndex];
+
+    if (player) {
+      try { player.dispose(); } catch (e) { /* ignore */ }
+      player = null;
+    }
+    stage.innerHTML = "";
+    available = {};
+
+    player = new spine.SpinePlayer(stage, {
+      skelUrl: skin.skel,
+      atlasUrl: skin.atlas,
+      premultipliedAlpha: true,
+      backgroundColor: "#00000000",
+      alpha: true,
+      showControls: false,
+      showLoading: false,
+      preserveDrawingBuffer: true,
+      viewport: {
+        transitionTime: 0,
+        padTop: "6%",
+        padBottom: "4%",
+        padLeft: "4%",
+        padRight: "4%"
+      },
+      success: function (p) {
+        onReady(p);
+      },
+      error: function (p, reason) {
+        showError("Gagal memuat " + skin.label + ": " + reason);
+      }
+    });
+  }
+
+  function onReady(p) {
+    var data = p.skeleton && p.skeleton.data;
+    if (data && data.animations) {
+      data.animations.forEach(function (a) { available[a.name] = true; });
+    }
+
+    // Some skins carry extra Spine skins (e.g. "Normal") - pick the best one.
+    if (data && data.skins && data.skins.length > 1) {
+      var pick = data.skins.find(function (s) { return s.name === "Normal"; }) ||
+                 data.skins.find(function (s) { return s.name !== "default"; }) ||
+                 data.skins[0];
+      if (pick) {
+        p.skeleton.setSkinByName(pick.name);
+        p.skeleton.setSlotsToSetupPose();
+      }
+    }
+
+    playIdle();
+  }
+
+  function playIdle() {
+    if (!player) return;
+    var name = available[IDLE] ? IDLE : (player.skeleton.data.animations[0] || {}).name;
+    if (!name) return;
+    player.setAnimation(name, true);
+  }
+
+  function playReaction() {
+    if (!player) return;
+
+    // Pick the next reaction that actually exists in this skin.
+    var name = null;
+    for (var i = 0; i < REACTIONS.length; i++) {
+      var candidate = REACTIONS[(reactionIndex + i) % REACTIONS.length];
+      if (available[candidate]) {
+        name = candidate;
+        reactionIndex = (reactionIndex + i + 1) % REACTIONS.length;
+        break;
+      }
+    }
+    if (!name) return;
+
+    player.setAnimation(name, false);
+
+    // Return to idle after the reaction finishes.
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      playIdle();
+    }, 4000);
+  }
+
+  // ---- Input -------------------------------------------------------------
+
+  stage.addEventListener("click", function (e) {
+    if (e.button === 2) return; // right click handled below
+    playReaction();
+  });
+
+  stage.addEventListener("contextmenu", function (e) {
+    e.preventDefault();
+    loadSkin(skinIndex + 1);
+  });
+
+  window.addEventListener("keydown", function (e) {
+    var key = (e.key || "").toLowerCase();
+
+    if (key >= "1" && key <= "6") {
+      loadSkin(parseInt(key, 10) - 1);
+      return;
+    }
+    if (key === "h") {
+      hint.classList.toggle("hidden");
+      return;
+    }
+    if (key === " ") {
+      e.preventDefault();
+      playReaction();
+    }
+  });
+
+  // Hide the hint a few seconds after start.
+  setTimeout(function () { hint.classList.add("hidden"); }, 7000);
+
+  loadSkin(0);
+})();
+</script>
+</body>
+</html>

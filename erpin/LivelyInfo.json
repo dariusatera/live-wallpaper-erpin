@@ -1,0 +1,17 @@
+{
+  "AppVersion": "2.2.1.0",
+  "Title": "Erpin - Trickcal: Chibi Go (Live2D Wallpaper)",
+  "Thumbnail": "",
+  "Preview": "",
+  "Desc": "Live Spine 2D model of Erpin (SSR) from Trickcal: Chibi Go as an interactive transparent desktop wallpaper. Click for reactions, right-click / keys 1-6 to switch skins.",
+  "Author": "nyobak",
+  "License": "MIT",
+  "Contact": "",
+  "Type": "web",
+  "FileName": "index.html",
+  "Arguments": "",
+  "IsAbsolutePath": false,
+  "Id": "",
+  "Tags": [ "anime", "trickcal", "chibi", "spine", "live2d" ],
+  "Version": 1
+}

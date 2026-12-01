@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erpin - Chibi Floating Balcony Live Wallpaper</title>
+    <link rel="stylesheet" href="erpin/spine-player.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+            background-color: #2b2640;
+            font-family: 'Quicksand', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        #wallpaper-stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #bg-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        /* Layer Efek Sihir di belakang Erpin */
+        #staff-glow {
+            position: absolute;
+            width: 18vmin;
+            height: 18vmin;
+            max-width: 240px;
+            max-height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(186, 230, 253, 0.42) 0%, rgba(253, 230, 138, 0.22) 45%, rgba(255, 255, 255, 0) 70%);
+            pointer-events: none;
+            z-index: 8;
+            animation: staffPulse 3s ease-in-out infinite;
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            will-change: left, top;
+        }
+
+        @keyframes staffPulse {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(0.92);
+                opacity: 0.65;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.14);
+                opacity: 1;
+            }
+        }
+
+        /* Layer Karakter Spine Erpin (disinkronkan tepat di atas balkon) */
+        #character-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            will-change: transform;
+        }
+
+        #erpin-stage {
+            position: absolute;
+            /* Diposisikan via JS agar kaki (0,0) selalu menapak tepat di lantai balkon */
+            pointer-events: auto;
+            cursor: grab;
+            touch-action: none;
+            filter: drop-shadow(0 0 12px rgba(255, 236, 179, 0.38));
+        }
+
+        #erpin-stage.pinching {
+            cursor: grabbing;
+        }
+
+        #erpin-stage .spine-player,
+        #erpin-stage canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            background: transparent !important;
+        }
+
+        /* Layer Efek Interaksi (Tangan cubit, hati, bintang, gelembung reaksi) */
+        #fx-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Panel Kontrol Auto-Hide agar bersih sebagai Live Wallpaper */
+        #control-dock {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 50;
+            max-width: calc(100vw - 32px);
+            padding: 8px 10px;
+            border-radius: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            color: #fff7ed;
+            font-size: 11.5px;
+            line-height: 1.1;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        #control-dock.hidden-ui {
+            opacity: 0;
+            transform: translateY(-12px);
+            pointer-events: none;
+        }
+
+        .glass-pill {
+            background: rgba(45, 36, 64, 0.56);
+            backdrop-filter: blur(14px) saturate(1.15);
+            -webkit-backdrop-filter: blur(14px) saturate(1.15);
+            border: 1px solid rgba(255, 235, 210, 0.24);
+            box-shadow: 0 8px 32px rgba(25, 18, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .dock-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-right: 8px;
+            border-right: 1px solid rgba(255, 235, 210, 0.16);
+        }
+        .dock-group:last-child {
+            padding-right: 0;
+            border-right: 0;
+        }
+
+        .dock-label {
+            color: #fde68a;
+            font-weight: 700;
+            font-size: 10.5px;
+            letter-spacing: 0.03em;
+            margin-right: 2px;
+            white-space: nowrap;
+        }
+
+        .btn-chip {
+            transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+            cursor: pointer;
+            background: transparent;
+            border: 0;
+            color: #fff7ed;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 10px;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+        .btn-chip:hover {
+            background: rgba(255, 235, 210, 0.18);
+            transform: translateY(-1px);
+        }
+        .btn-chip.active {
+            background: linear-gradient(180deg, #ffe9a8, #f7cf79);
+            color: #4a3531;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(60, 32, 20, 0.25), inset 0 1px 0 #fff8dc;
+        }
+        .btn-icon {
+            padding: 5px 8px;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        /* Petunjuk interaksi singkat di pojok bawah kiri */
+        #interaction-hint {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 40;
+            max-width: min(680px, calc(100vw - 36px));
+            padding: 8px 13px;
+            border-radius: 12px;
+            color: rgba(255, 249, 235, 0.92);
+            font-size: 11.5px;
+            line-height: 1.5;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+        }
+        #interaction-hint.hidden-ui {
+            opacity: 0;
+        }
+        #interaction-hint b {
+            color: #ffe9a8;
+            font-weight: 700;
+        }
+
+        /* Notifikasi halus */
+        #toast-msg {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 50;
+            max-width: min(420px, calc(100vw - 40px));
+            padding: 9px 14px;
+            border-radius: 12px;
+            color: #fff7ed;
+            font-size: 12px;
+            line-height: 1.4;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Vignette sinematik agar karakter & balkon lebih fokus */
+        #vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 16;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 58% 52%, rgba(255, 246, 225, 0) 42%, rgba(35, 24, 48, 0.16) 78%, rgba(24, 16, 34, 0.34) 100%),
+                linear-gradient(180deg, rgba(20, 14, 30, 0.10) 0%, rgba(20, 14, 30, 0) 18%, rgba(20, 14, 30, 0) 86%, rgba(20, 14, 30, 0.12) 100%);
+        }
+
+        @media (max-width: 900px) {
+            #control-dock {
+                gap: 5px;
+                font-size: 10.5px;
+                padding: 6px 8px;
+            }
+            .btn-chip { font-size: 10.5px; padding: 4px 7px; }
+            .dock-label { font-size: 9.5px; }
+            #interaction-hint { font-size: 10.5px; bottom: 12px; left: 12px; }
+        }
+        @media (max-width: 640px) {
+            .dock-group-hide-sm { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="wallpaper-stage">
+    <!-- Canvas Latar Belakang Animasi (Langit, Bulan, Kuil Chibi, Awan, Teras Balkon Melayang, Partikel) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Cahaya sihir lembut di sekitar karakter -->
+    <div id="staff-glow"></div>
+
+    <!-- Layer Spine Erpin -->
+    <div id="character-layer">
+        <div id="erpin-stage"></div>
+    </div>
+
+    <!-- Canvas Partikel & Indikator Interaksi Cubit Pipi -->
+    <canvas id="fx-canvas"></canvas>
+    <div id="vignette"></div>
+
+    <!-- Panel Kontrol Minimal (Auto-Hide) -->
+    <div id="control-dock" class="glass-pill">
+        <div class="dock-group">
+            <span class="dock-label">✦ Nuansa</span>
+            <button onclick="setTheme('twilight')" id="btn-twilight" class="btn-chip active">Senja</button>
+            <button onclick="setTheme('night')" id="btn-night" class="btn-chip">Malam</button>
+            <button onclick="setTheme('dawn')" id="btn-dawn" class="btn-chip">Fajar</button>
+        </div>
+
+        <div class="dock-group">
+            <span class="dock-label">👑 Skin</span>
+            <button onclick="setSkin(0)" id="btn-skin-0" class="btn-chip active">Base</button>
+            <button onclick="setSkin(1)" id="btn-skin-1" class="btn-chip">1</button>
+            <button onclick="setSkin(2)" id="btn-skin-2" class="btn-chip">2</button>
+            <button onclick="setSkin(3)" id="btn-skin-3" class="btn-chip">3</button>
+            <button onclick="setSkin(4)" id="btn-skin-4" class="btn-chip">4</button>
+            <button onclick="setSkin(5)" id="btn-skin-5" class="btn-chip">5</button>
+        </div>
+
+        <div class="dock-group">
+            <span class="dock-label">🤏 Aksi</span>
+            <button onclick="setActionMode('auto')" id="btn-mode-auto" class="btn-chip active" title="Deteksi zona otomatis: pipi = cubit, kepala = elus, badan = gelitik">Auto</button>
+            <button onclick="setActionMode('pinch')" id="btn-mode-pinch" class="btn-chip" title="Selalu mencubit pipi">Cubit Pipi</button>
+            <button onclick="setActionMode('pat')" id="btn-mode-pat" class="btn-chip" title="Selalu mengelus kepala">Elus</button>
+            <button onclick="setActionMode('tickle')" id="btn-mode-tickle" class="btn-chip" title="Selalu menggelitik">Gelitik</button>
+        </div>
+
+        <div class="dock-group">
+            <span class="dock-label">🔊 Suara</span>
+            <button onclick="setVoiceLang('kor')" id="btn-voice-kor" class="btn-chip active" title="Suara Korea (Trickcal KR)">KR</button>
+            <button onclick="setVoiceLang('jpn')" id="btn-voice-jpn" class="btn-chip" title="Suara Jepang (Trickcal JP)">JP</button>
+            <button onclick="setVoiceLang('off')" id="btn-voice-off" class="btn-chip" title="Matikan suara (M)">Off</button>
+        </div>
+
+        <div class="dock-group">
+            <button onclick="toggleParticles()" id="btn-particles" class="btn-chip">✨ Partikel: Normal</button>
+            <button onclick="toggleParallax()" id="btn-parallax" class="btn-chip">🧭 Paralaks: ON</button>
+            <button onclick="toggleFullscreen()" class="btn-chip btn-icon" title="Layar Penuh (F)">⛶</button>
+        </div>
+    </div>
+
+    <!-- Petunjuk interaksi singkat -->
+    <div id="interaction-hint" class="glass-pill">
+        🤏 <b>Tarik pipi</b> Erpin untuk mencubit &nbsp;|&nbsp; 🖐️ <b>Usap kepala/perut</b> untuk elus &amp; gelitik &nbsp;|&nbsp; 👆 <b>Klik</b> reaksi &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
+    </div>
+
+    <!-- Kotak pesan notifikasi halus -->
+    <div id="toast-msg" class="glass-pill">Siap!</div>
+</div>
+
+<script src="erpin/spine-player.js"></script>
+<script>
+/**
+ * ============================================================================
+ * KONFIGURASI & STATE UTAMA LIVE WALLPAPER
+ * ============================================================================
+ */
+const bgCanvas = document.getElementById('bg-canvas');
+const ctx = bgCanvas.getContext('2d');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+const erpinStage = document.getElementById('erpin-stage');
+const characterLayer = document.getElementById('character-layer');
+const staffGlow = document.getElementById('staff-glow');
+
+let width = window.innerWidth;
+let height = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+const SKINS = [
+    { id: 'base', label: 'Base',   skel: 'erpin/assets/Erpin.skel',      atlas: 'erpin/assets/Erpin.atlas',      pma: false },
+    { id: 's1',   label: 'Skin 1', skel: 'erpin/assets/ErpinSkin1.skel', atlas: 'erpin/assets/ErpinSkin1.atlas', pma: false },
+    { id: 's2',   label: 'Skin 2', skel: 'erpin/assets/ErpinSkin2.skel', atlas: 'erpin/assets/ErpinSkin2.atlas', pma: false },
+    { id: 's3',   label: 'Skin 3', skel: 'erpin/assets/ErpinSkin3.skel', atlas: 'erpin/assets/ErpinSkin3.atlas', pma: false },
+    { id: 's4',   label: 'Skin 4', skel: 'erpin/assets/ErpinSkin4.skel', atlas: 'erpin/assets/ErpinSkin4.atlas', pma: false },
+    { id: 's5',   label: 'Skin 5', skel: 'erpin/assets/ErpinSkin5.skel', atlas: 'erpin/assets/ErpinSkin5.atlas', pma: true }
+];
+
+// Viewport tetap dalam koordinat Spine sehingga titik kaki (0, 0) terkunci presisi di atas teras balkon
+const SPINE_VIEWPORT = {
+    x: -480,
+    y: -20,
+    width: 900,
+    height: 790,   // atas = 770, bawah = -20 (sedikit ruang di bawah telapak)
+    padLeft: 0,
+    padRight: 0,
+    padTop: 0,
+    padBottom: 0,
+    transitionTime: 0
+};
+
+// Titik telapak sepatu Erpin di koordinat dunia Spine (dari hasil kalibrasi aset).
+// Nilai ini menjaga kaki benar-benar menapak di permukaan marmer, bukan melayang.
+const FOOT_WORLD_X = 12;
+const FOOT_WORLD_Y = -3.5;
+const FOOT_FX = (FOOT_WORLD_X - SPINE_VIEWPORT.x) / SPINE_VIEWPORT.width;   // 0.5467
+const FOOT_FY = ((SPINE_VIEWPORT.y + SPINE_VIEWPORT.height) - FOOT_WORLD_Y) / SPINE_VIEWPORT.height; // 0.9791
+
+const state = {
+    theme: 'twilight',
+    particleMode: 1,
+    parallax: true,
+    skinIndex: 0,
+    actionMode: 'auto', // 'auto' | 'pinch' | 'pat' | 'tickle'
+    voiceLang: 'kor',   // 'kor' | 'jpn' | 'off'
+    voiceVolume: 0.85,
+    mouseX: 0,
+    mouseY: 0,
+    targetMouseX: 0,
+    targetMouseY: 0,
+    time: 0
+};
+
+// Palet warna cel-shaded chibi dengan garis luar (outline) cokelat hangat
+const THEMES = {
+    twilight: {
+        skyStops: [
+            { pos: 0.0, color: '#47467a' },
+            { pos: 0.38, color: '#8a6fa8' },
+            { pos: 0.72, color: '#e89b93' },
+            { pos: 1.0, color: '#fce1b6' }
+        ],
+        outline: '#6e4e4a',
+        cloudBack: '#f4c7c3',
+        cloudMid: '#fde3d2',
+        cloudFront: '#fff6eb',
+        cloudShadow: '#e2a9a8',
+        sanctuaryWall: '#fff3e6',
+        sanctuaryRoof: '#f2be6b',
+        sanctuaryTrim: '#d99a5b',
+        platformTop: '#fff4e6',
+        platformTopShade: '#f5e1cc',
+        platformTileLine: '#e2c5ab',
+        platformGold: '#f5c767',
+        platformGoldLight: '#ffe8a3',
+        platformGoldDark: '#d4994a',
+        platformGrass: '#9ec993',
+        platformGrassHighlight: '#cde6be',
+        platformRock: '#b89b9e',
+        platformRockMid: '#a2858b',
+        platformRockShadow: '#876a72',
+        contactShadow: 'rgba(102, 69, 65, 0.36)',
+        moonColor: '#fff3b8',
+        starAlpha: 0.85,
+        particleColor: '#ffe794'
+    },
+    night: {
+        skyStops: [
+            { pos: 0.0, color: '#1d2247' },
+            { pos: 0.45, color: '#394175' },
+            { pos: 0.80, color: '#6b649e' },
+            { pos: 1.0, color: '#b59bc9' }
+        ],
+        outline: '#4c3e5e',
+        cloudBack: '#68699c',
+        cloudMid: '#9a96c7',
+        cloudFront: '#dcd8f2',
+        cloudShadow: '#7b77ab',
+        sanctuaryWall: '#e6e4f7',
+        sanctuaryRoof: '#f5cb78',
+        sanctuaryTrim: '#c79752',
+        platformTop: '#e3dff7',
+        platformTopShade: '#cbc5e8',
+        platformTileLine: '#b1a9d4',
+        platformGold: '#f2c86b',
+        platformGoldLight: '#ffeaa8',
+        platformGoldDark: '#b88b46',
+        platformGrass: '#7ea89c',
+        platformGrassHighlight: '#a5cfc2',
+        platformRock: '#7b7499',
+        platformRockMid: '#686185',
+        platformRockShadow: '#534c70',
+        contactShadow: 'rgba(38, 30, 58, 0.48)',
+        moonColor: '#fff6c2',
+        starAlpha: 1.0,
+        particleColor: '#bae6fd'
+    },
+    dawn: {
+        skyStops: [
+            { pos: 0.0, color: '#7895cb' },
+            { pos: 0.42, color: '#b8b5e0' },
+            { pos: 0.76, color: '#f7c5cc' },
+            { pos: 1.0, color: '#fff2d6' }
+        ],
+        outline: '#7a5952',
+        cloudBack: '#f7d6dc',
+        cloudMid: '#ffece8',
+        cloudFront: '#ffffff',
+        cloudShadow: '#ebc0c7',
+        sanctuaryWall: '#fff9f2',
+        sanctuaryRoof: '#f7cb79',
+        sanctuaryTrim: '#d99b5f',
+        platformTop: '#fffaf2',
+        platformTopShade: '#f5e7da',
+        platformTileLine: '#e8d0be',
+        platformGold: '#f7cf79',
+        platformGoldLight: '#fff0b8',
+        platformGoldDark: '#d69d5c',
+        platformGrass: '#b2d6a3',
+        platformGrassHighlight: '#dcf0d1',
+        platformRock: '#c4a9ab',
+        platformRockMid: '#ae9296',
+        platformRockShadow: '#94777d',
+        contactShadow: 'rgba(118, 84, 78, 0.30)',
+        moonColor: '#ffffff',
+        starAlpha: 0.4,
+        particleColor: '#fde08d'
+    }
+};
+
+/**
+ * ============================================================================
+ * TATA LETAK PULAU BALKON & SINKRONISASI POSISI ERPIN
+ * ============================================================================
+ */
+function getErpinPlatformOffset() {
+    const bobY = Math.sin(state.time * 1.45) * 5.0;
+    const px = state.mouseX * 34;
+    const py = state.mouseY * 20 + bobY;
+    return { px, py, bobY };
+}
+
+function getPlatformLayout() {
+    const { px, py } = getErpinPlatformOffset();
+
+    // Posisi titik pijakan Erpin di kanan-bawah layar (proporsional untuk 16:9 maupun layar lain)
+    const stageH = Math.max(300, Math.min(height * 0.68, width * 0.56));
+    const stageW = stageH * (SPINE_VIEWPORT.width / SPINE_VIEWPORT.height);
+
+    // Posisi dasar telapak kaki Erpin di atas teras balkon
+    const anchorX = Math.min(width * 0.77, width - stageW * 0.44);
+    const anchorY = height * 0.815;
+
+    // Karena #character-layer ikut digeser oleh (px, py), stageLeft/stageTop memakai anchor dasar
+    const stageLeft = anchorX - stageW * FOOT_FX;
+    const stageTop = anchorY - stageH * FOOT_FY;
+
+    // Skala elemen dekorasi teras terhadap tinggi karakter
+    const s = stageH / 520;
+
+    return {
+        px,
+        py,
+        stageW,
+        stageH,
+        stageLeft,
+        stageTop,
+        footCenterX: anchorX + px,
+        footGroundY: anchorY + py,
+        s
+    };
+}
+
+function updateStageGeometry() {
+    const layout = getPlatformLayout();
+    erpinStage.style.width = `${layout.stageW.toFixed(1)}px`;
+    erpinStage.style.height = `${layout.stageH.toFixed(1)}px`;
+    erpinStage.style.left = `${layout.stageLeft.toFixed(1)}px`;
+    erpinStage.style.top = `${layout.stageTop.toFixed(1)}px`;
+
+    characterLayer.style.transform = `translate3d(${layout.px.toFixed(2)}px, ${layout.py.toFixed(2)}px, 0)`;
+
+    staffGlow.style.left = `${(layout.footCenterX - 65 * layout.s).toFixed(1)}px`;
+    staffGlow.style.top = `${(layout.footGroundY - 210 * layout.s).toFixed(1)}px`;
+}
+
+/**
+ * ============================================================================
+ * SPINE PLAYER ERPIN & SISTEM CUBIT PIPI ALA TRICKCAL CHIBI GO
+ * ============================================================================
+ */
+let player = null;
+let availableAnims = {};
+let reactionTimer = null;
+let reactionCounter = 0;
+
+// State fisika cubit pipi (elastic spring + bone deformation)
+const pinchState = {
+    active: false,
+    mode: 'pinch',      // 'pinch' | 'pat' | 'tickle'
+    side: 'right',      // 'left' | 'right' (dari perspektif layar: kiri layar = pipi kanan Erpin, kanan layar = pipi kiri Erpin)
+    startX: 0,
+    startY: 0,
+    curX: 0,
+    curY: 0,
+    pullX: 0,           // target tarikan dalam koordinat Spine
+    pullY: 0,
+    springX: 0,         // posisi pegas saat ini
+    springY: 0,
+    velX: 0,            // kecepatan pegas untuk efek membal (jiggle) saat dilepas
+    velY: 0,
+    stretch: 0,         // intensitas tarikan 0..1
+    rubEnergy: 0,       // energi usapan untuk elus/gelitik
+    rubPhase: 0,
+    pointerId: null,
+    movedDist: 0,
+    lastFxTime: 0
+};
+
+const TAP_REACTIONS = [
+    'Shy_1', 'Happy_1', 'Surprise_1', 'Angry_1',
+    'Eat_1', 'Bbang_1', 'Present_1', 'Smash_End_1'
+];
+
+// ============================================================================
+// SISTEM VOICE ERPIN (KOR / JPN) SESUAI ANIMASI & SKIN DI GAME
+// ============================================================================
+const SKIN_VOICED_BASES = new Set([
+    'Board', 'DutchRubEnd2', 'Equipment', 'HeroSkill', 'HeroUpgrade', 'LevelUp',
+    'Touch1', 'Touch1_1', 'Touch1_2', 'Touch2', 'Touch2_1', 'Touch2_2'
+]);
+
+const ANIM_VOICE_MAP = {
+    // Interaksi cubit pipi, elus kepala, gelitik (sesuai animasi Trickcal)
+    Touch_Idle: ['Touch1', 'Touch1_1', 'Touch1_2'],
+    Touch_End: ['DutchRubEnd1', 'DutchRubEnd2'],
+    Pat_Idle: ['Touch2', 'Touch2_1', 'Touch2_2'],
+    Pat_End: ['Affinity1_1', 'Affinity1_2', 'Affinity1_3', 'DutchRubEnd1'],
+    Tickle_Idle_1: ['Touch2_1', 'Touch2_2', 'Touch1_2'],
+    Tickle_Idle_2: ['Touch2_2', 'Touch1_1', 'Touch2'],
+    Tickle_End: ['Victory1', 'Affinity4', 'DutchRubEnd2'],
+
+    // Animasi reaksi klik / tap
+    Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
+    Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
+    Surprise_1: ['Spawn1', 'Spawn2', 'AsideGet'],
+    Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
+    Eat_1: ['Affinity6', 'Affinity7', 'Equipment'],
+    Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
+    Present_1: ['Board', 'DeckSetting1', 'DeckSetting2', 'Stage'],
+    Smash_End_1: ['HeroSkill', 'Trickcal2', 'Victory2'],
+
+    // Ganti skin
+    Skin_Change: ['Board', 'DeckSetting1', 'DeckSetting2', 'Equipment']
+};
+
+let currentVoiceAudio = null;
+let lastVoiceKeyByAnim = {};
+let lastVoicePlayTime = 0;
+
+function resolveVoicePath(baseKey, lang, skinIdx) {
+    const folder = lang === 'jpn' ? 'jpn' : 'kor';
+    const hasSkinVariant = skinIdx >= 1 && skinIdx <= 3 && SKIN_VOICED_BASES.has(baseKey);
+    const suffix = hasSkinVariant ? `_Skin${skinIdx}` : '';
+    return `${folder}/Voice_Erpin_${baseKey}${suffix}.ogg`;
+}
+
+function stopErpinVoice() {
+    if (currentVoiceAudio) {
+        try {
+            currentVoiceAudio.pause();
+            currentVoiceAudio.currentTime = 0;
+        } catch (e) {}
+        currentVoiceAudio = null;
+    }
+}
+
+function playErpinVoiceForAnim(animName, options = {}) {
+    if (state.voiceLang === 'off') return null;
+    const candidates = ANIM_VOICE_MAP[animName];
+    if (!candidates || !candidates.length) return null;
+
+    const now = performance.now();
+    const minCooldown = options.cooldownMs !== undefined ? options.cooldownMs : 260;
+    if (!options.force && now - lastVoicePlayTime < minCooldown) {
+        return null;
+    }
+
+    const prevKey = lastVoiceKeyByAnim[animName];
+    const pool = candidates.length > 1 ? candidates.filter(k => k !== prevKey) : candidates;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    lastVoiceKeyByAnim[animName] = chosen;
+
+    const url = resolveVoicePath(chosen, state.voiceLang, state.skinIndex);
+    stopErpinVoice();
+
+    try {
+        const audio = new Audio(url);
+        audio.volume = state.voiceVolume;
+        currentVoiceAudio = audio;
+        lastVoicePlayTime = now;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+                // Fallback ke base voice jika varian skin tidak ada, atau tunggu gestur user
+                const fallbackUrl = resolveVoicePath(chosen, state.voiceLang, 0);
+                if (fallbackUrl !== url) {
+                    const fb = new Audio(fallbackUrl);
+                    fb.volume = state.voiceVolume;
+                    currentVoiceAudio = fb;
+                    fb.play().catch(() => {});
+                }
+            });
+        }
+        return url;
+    } catch (e) {
+        return null;
+    }
+}
+
+// Partikel interaksi lucu (hati, bintang, keringat, riak cubitan)
+let fxParticles = [];
+
+function spawnFxParticle(x, y, type, count = 1) {
+    for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+        const speed = 45 + Math.random() * 80;
+        fxParticles.push({
+            x: x + (Math.random() - 0.5) * 18,
+            y: y + (Math.random() - 0.5) * 14,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 20,
+            life: 0,
+            maxLife: 0.65 + Math.random() * 0.45,
+            size: 7 + Math.random() * 6,
+            rot: (Math.random() - 0.5) * 0.8,
+            type // 'heart' | 'sparkle' | 'sweat' | 'note'
+        });
+    }
+}
+
+function getBoneScreenPos(boneName) {
+    if (!player || !player.skeleton || !player.sceneRenderer) return null;
+    const bone = player.skeleton.findBone(boneName);
+    if (!bone) return null;
+    const rect = erpinStage.getBoundingClientRect();
+    const coords = new spine.Vector3(
+        player.skeleton.x + bone.worldX,
+        player.skeleton.y + bone.worldY,
+        0
+    );
+    player.sceneRenderer.camera.worldToScreen(coords, rect.width, rect.height);
+    // worldToScreen mengembalikan y dari bawah ke atas
+    return {
+        x: rect.left + coords.x,
+        y: rect.top + (rect.height - coords.y),
+        worldX: bone.worldX,
+        worldY: bone.worldY
+    };
+}
+
+function getCheekCentersScreen() {
+    const ballR = getBoneScreenPos('Ball_R') || getBoneScreenPos('Character_Ball_Move');
+    const ballL = getBoneScreenPos('Ball_L') || getBoneScreenPos('Ball_L_Root');
+    const head = getBoneScreenPos('Head');
+    if (ballR && ballL) {
+        return { leftScreenCheek: ballR, rightScreenCheek: ballL, head };
+    }
+    const rect = erpinStage.getBoundingClientRect();
+    return {
+        leftScreenCheek: { x: rect.left + rect.width * 0.42, y: rect.top + rect.height * 0.43 },
+        rightScreenCheek: { x: rect.left + rect.width * 0.56, y: rect.top + rect.height * 0.43 },
+        head: { x: rect.left + rect.width * 0.50, y: rect.top + rect.height * 0.40 }
+    };
+}
+
+function detectZoneAtPoint(clientX, clientY) {
+    if (state.actionMode !== 'auto') {
+        if (state.actionMode === 'pinch') {
+            const { leftScreenCheek, rightScreenCheek } = getCheekCentersScreen();
+            const dR = Math.hypot(clientX - leftScreenCheek.x, clientY - leftScreenCheek.y);
+            const dL = Math.hypot(clientX - rightScreenCheek.x, clientY - rightScreenCheek.y);
+            return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+        }
+        return { mode: state.actionMode, side: 'right' };
+    }
+
+    const patPos = getBoneScreenPos('Character_Pat');
+    const ticklePos = getBoneScreenPos('Character_Tickle');
+    const { leftScreenCheek, rightScreenCheek, head } = getCheekCentersScreen();
+    const scaleRef = erpinStage.getBoundingClientRect().height || 500;
+
+    // 1. Cek area kepala atas (Elus kepala)
+    if (patPos && clientY < patPos.y + scaleRef * 0.04 && Math.abs(clientX - patPos.x) < scaleRef * 0.20) {
+        return { mode: 'pat', side: 'center' };
+    }
+
+    // 2. Cek area pipi langsung (Cubit pipi ala Trickcal)
+    const dR = Math.hypot(clientX - leftScreenCheek.x, clientY - leftScreenCheek.y);
+    const dL = Math.hypot(clientX - rightScreenCheek.x, clientY - rightScreenCheek.y);
+    const dHead = head ? Math.hypot(clientX - head.x, clientY - head.y) : 9999;
+
+    if (Math.min(dR, dL) < scaleRef * 0.12) {
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+    }
+
+    // 3. Cek area perut / dada (Gelitik)
+    if (ticklePos && Math.hypot(clientX - ticklePos.x, clientY - ticklePos.y) < scaleRef * 0.14) {
+        return { mode: 'tickle', side: 'center' };
+    }
+
+    // 4. Area wajah umum tetap memicu cubit pipi terdekat
+    if (dHead < scaleRef * 0.18) {
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+    }
+
+    return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+}
+
+function playAnimSafe(candidates, loop = false, mix = 0.12) {
+    if (!player || !player.animationState) return null;
+    for (const name of candidates) {
+        if (availableAnims[name]) {
+            const entry = player.setAnimation(name, loop);
+            if (entry) entry.mixDuration = mix;
+            player.play();
+            return name;
+        }
+    }
+    return null;
+}
+
+function playIdle() {
+    clearTimeout(reactionTimer);
+    if (!player) return;
+    const idleChoices = ['Idle_1', 'Idle_2', 'Idle_3'].filter(n => availableAnims[n]);
+    const pick = idleChoices.length ? idleChoices[0] : (player.skeleton.data.animations[0] || {}).name;
+    if (pick) {
+        const entry = player.setAnimation(pick, true);
+        if (entry) entry.mixDuration = 0.25;
+        player.play();
+    }
+}
+
+function scheduleReturnToIdle(delayMs = 2600) {
+    clearTimeout(reactionTimer);
+    reactionTimer = setTimeout(() => {
+        if (!pinchState.active) playIdle();
+    }, delayMs);
+}
+
+function triggerTapReaction(clientX, clientY) {
+    const valid = TAP_REACTIONS.filter(n => availableAnims[n]);
+    if (!valid.length) return;
+    const animName = valid[reactionCounter % valid.length];
+    reactionCounter++;
+    playAnimSafe([animName], false, 0.12);
+    playErpinVoiceForAnim(animName, { force: true });
+    const anim = player.skeleton.data.findAnimation(animName);
+    const durMs = anim ? Math.max(1400, anim.duration * 1000) : 2200;
+    scheduleReturnToIdle(durMs);
+
+    const fxType = animName.startsWith('Shy') || animName.startsWith('Happy') ? 'heart' :
+                   animName.startsWith('Angry') ? 'sweat' : 'sparkle';
+    spawnFxParticle(clientX, clientY - 10, fxType, 5);
+}
+
+let appliedBoneDeltas = [];
+
+function restoreBoneDeltas() {
+    for (let i = 0; i < appliedBoneDeltas.length; i++) {
+        const d = appliedBoneDeltas[i];
+        d.bone.x -= d.dx;
+        d.bone.y -= d.dy;
+        d.bone.rotation -= d.drot;
+        if (d.sx !== 1) d.bone.scaleX /= d.sx;
+        if (d.sy !== 1) d.bone.scaleY /= d.sy;
+    }
+    appliedBoneDeltas.length = 0;
+}
+
+function offsetBone(bone, dx, dy, drot, sx = 1, sy = 1) {
+    if (!bone) return;
+    bone.x += dx;
+    bone.y += dy;
+    bone.rotation += drot;
+    bone.scaleX *= sx;
+    bone.scaleY *= sy;
+    appliedBoneDeltas.push({ bone, dx, dy, drot, sx, sy });
+}
+
+// Modifikasi bone real-time di setiap frame Spine (efek pipi karet melar ala Trickcal)
+function applyTrickcalBonePhysics(p, delta) {
+    const skel = p.skeleton;
+    if (!skel) return;
+
+    // Update pegas (damped harmonic oscillator)
+    const dt = Math.min(Math.max(delta || 0.016, 0.001), 0.05);
+    if (pinchState.active) {
+        const follow = Math.min(1, dt * 24);
+        pinchState.springX += (pinchState.pullX - pinchState.springX) * follow;
+        pinchState.springY += (pinchState.pullY - pinchState.springY) * follow;
+        pinchState.velX = (pinchState.pullX - pinchState.springX) * 14;
+        pinchState.velY = (pinchState.pullY - pinchState.springY) * 14;
+    } else {
+        // Membal kenyal saat pipi dilepaskan!
+        const stiffness = 210;
+        const damping = 12.0;
+        const ax = -stiffness * pinchState.springX - damping * pinchState.velX;
+        const ay = -stiffness * pinchState.springY - damping * pinchState.velY;
+        pinchState.velX += ax * dt;
+        pinchState.velY += ay * dt;
+        pinchState.springX += pinchState.velX * dt;
+        pinchState.springY += pinchState.velY * dt;
+        pinchState.rubEnergy = Math.max(0, pinchState.rubEnergy - dt * 3.5);
+    }
+
+    const sx = pinchState.springX;
+    const sy = pinchState.springY;
+    const mag = Math.hypot(sx, sy);
+
+    if (mag < 0.05 && !pinchState.active && pinchState.rubEnergy < 0.01) {
+        return;
+    }
+
+    const head = skel.findBone('Head');
+    const body2 = skel.findBone('Body_2');
+    const ballMove = skel.findBone('Character_Ball_Move');
+    const ballR = skel.findBone('Ball_R');
+    const ballLRoot = skel.findBone('Ball_L_Root');
+    const ballL = skel.findBone('Ball_L');
+    const face = skel.findBone('Face');
+    const mouth = skel.findBone('Mouth');
+
+    if (pinchState.mode === 'pinch' || (!pinchState.active && mag >= 0.05)) {
+        // Pipi kiri layar (Ball_R / Character_Ball_Move) punya mesh wajah yang terikat ke Character_Ball_Move.
+        // Dorongan ke arah DALAM wajah (sx > 0) ditahan agar mesh pipi tidak terlipat/peyok ke dalam!
+        if (pinchState.side === 'right') {
+            const outwardX = Math.min(0, sx);       // tarikan keluar (kiri, <= 0)
+            const inwardResist = Math.min(3.5, Math.max(0, sx) * 0.06); // tahan keras agar tidak peyok ke dalam
+            const cheekDx = Math.max(-56, outwardX * 0.64 + inwardResist);
+            const cheekDy = Math.max(-26, Math.min(30, sy * 0.42));
+
+            // Tidak memberi rotation/scaleX berlebih pada Character_Ball_Move supaya kurva pipi tetap bulat mulus
+            offsetBone(ballMove, cheekDx, cheekDy, 0, 1, 1);
+            offsetBone(ballR, outwardX * 0.08 + inwardResist * 0.4, cheekDy * 0.25, 0);
+            offsetBone(ballLRoot, outwardX * 0.05, cheekDy * 0.12, 0);
+        } else {
+            // Pipi kanan layar (Ball_L_Root / Ball_L): tarik keluar ke kanan (sx > 0), tahan bila ke dalam (sx < 0)
+            const outwardX = Math.max(0, sx);
+            const inwardResist = Math.max(-3.0, Math.min(0, sx) * 0.06);
+            const cheekDx = Math.min(24, outwardX * 0.34 + inwardResist);
+            const cheekDy = Math.max(-18, Math.min(22, sy * 0.32));
+
+            offsetBone(ballLRoot, cheekDx, cheekDy, 0);
+            offsetBone(ballL, outwardX * 0.12, cheekDy * 0.25, 0);
+            // Tarikan ringan pada Character_Ball_Move hanya jika ditarik keluar halus
+            offsetBone(ballMove, Math.max(-4, cheekDx * 0.08), cheekDy * 0.15, 0);
+        }
+
+        // Kepala & wajah ikut miring lembut mengikuti arah cubitan (memberi kesan kenyal alami)
+        const headRot = Math.max(-11, Math.min(11, -sx * 0.13));
+        const headSx = 1 + Math.min(0.035, Math.abs(sx) * 0.0004);
+        const headSy = Math.max(0.95, Math.min(1.04, 1 + sy * 0.0004));
+        const faceFollowX = pinchState.side === 'right'
+            ? Math.max(-8, Math.min(4, sx * 0.06))
+            : Math.max(-4, Math.min(8, sx * 0.06));
+        const faceFollowY = Math.max(-6, Math.min(6, sy * 0.05));
+
+        offsetBone(head, faceFollowX, faceFollowY, headRot, headSx, headSy);
+        offsetBone(face, faceFollowX * 0.7, faceFollowY * 0.7, 0);
+        offsetBone(mouth, faceFollowX * 0.9, faceFollowY * 0.9, 0);
+        offsetBone(body2, 0, 0, Math.max(-6, Math.min(6, -sx * 0.06)));
+    } else if (pinchState.mode === 'pat' && head) {
+        // Elus kepala: kepala sedikit membal dan mengangguk lembut saat diusap
+        const wobble = Math.sin(pinchState.rubPhase) * Math.min(7, pinchState.rubEnergy * 5);
+        const patSy = 1 - Math.min(0.06, pinchState.rubEnergy * 0.04);
+        const patSx = 1 + Math.min(0.05, pinchState.rubEnergy * 0.03);
+        offsetBone(head, 0, 0, wobble - sx * 0.06, patSx, patSy);
+    } else if (pinchState.mode === 'tickle' && body2 && head) {
+        // Gelitik: goyang geli ke kiri-kanan
+        const wiggle = Math.sin(pinchState.rubPhase * 1.4) * Math.min(8, 3 + pinchState.rubEnergy * 5);
+        offsetBone(body2, 0, 0, wiggle);
+        offsetBone(head, 0, 0, -wiggle * 0.6);
+    }
+
+    skel.updateWorldTransform();
+}
+
+let skinLoadToken = 0;
+
+function ensureSkinBundle(idx) {
+    window.ERPIN_BUNDLES = window.ERPIN_BUNDLES || {};
+    if (window.ERPIN_BUNDLES[idx]) {
+        return Promise.resolve(window.ERPIN_BUNDLES[idx]);
+    }
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `erpin/bundles/skin${idx}.js`;
+        script.onload = () => {
+            if (window.ERPIN_BUNDLES && window.ERPIN_BUNDLES[idx]) {
+                resolve(window.ERPIN_BUNDLES[idx]);
+            } else {
+                reject(new Error(`Bundle skin ${idx} kosong`));
+            }
+        };
+        script.onerror = () => reject(new Error(`Gagal memuat erpin/bundles/skin${idx}.js`));
+        document.head.appendChild(script);
+    });
+}
+
+async function loadErpinSkin(index, playVoice = false) {
+    state.skinIndex = ((index % SKINS.length) + SKINS.length) % SKINS.length;
+    const idx = state.skinIndex;
+    const skin = SKINS[idx];
+    const token = ++skinLoadToken;
+
+    // Reset state cubit/fisika saat ganti skin
+    appliedBoneDeltas = [];
+    pinchState.active = false;
+    pinchState.pointerId = null;
+    pinchState.pullX = 0;
+    pinchState.pullY = 0;
+    pinchState.springX = 0;
+    pinchState.springY = 0;
+    pinchState.velX = 0;
+    pinchState.velY = 0;
+    pinchState.rubEnergy = 0;
+
+    // Update tombol UI
+    SKINS.forEach((_, i) => {
+        const btn = document.getElementById(`btn-skin-${i}`);
+        if (btn) btn.classList.toggle('active', i === idx);
+    });
+
+    if (player) {
+        try { player.dispose(); } catch (e) {}
+        player = null;
+    }
+    erpinStage.innerHTML = '';
+    availableAnims = {};
+
+    let rawDataURIs = undefined;
+    if (window.location.protocol === 'file:') {
+        try {
+            rawDataURIs = await ensureSkinBundle(idx);
+        } catch (err) {
+            if (token !== skinLoadToken) return;
+            showToast(`Gagal memuat bundle offline ${skin.label}`);
+            console.error(err);
+            return;
+        }
+    }
+    if (token !== skinLoadToken) return;
+
+    const playerConfig = {
+        skelUrl: skin.skel,
+        atlasUrl: skin.atlas,
+        premultipliedAlpha: skin.pma,
+        backgroundColor: '#00000000',
+        alpha: true,
+        showControls: false,
+        showLoading: false,
+        preserveDrawingBuffer: false,
+        defaultMix: 0.16,
+        viewport: Object.assign({}, SPINE_VIEWPORT),
+        success: function (p) {
+            if (token !== skinLoadToken) return;
+            const data = p.skeleton && p.skeleton.data;
+            if (data && data.animations) {
+                data.animations.forEach(a => { availableAnims[a.name] = true; });
+            }
+            if (data && data.skins && data.skins.length > 1) {
+                const pick = data.skins.find(s => s.name === 'Normal') ||
+                             data.skins.find(s => s.name !== 'default') ||
+                             data.skins[0];
+                if (pick) {
+                    p.skeleton.setSkinByName(pick.name);
+                    p.skeleton.setSlotsToSetupPose();
+                }
+            }
+            playIdle();
+            showToast(`Skin aktif: ${skin.label}`);
+            if (playVoice) {
+                playErpinVoiceForAnim('Skin_Change', { force: true });
+            }
+        },
+        frame: function () {
+            restoreBoneDeltas();
+        },
+        update: function (p, delta) {
+            applyTrickcalBonePhysics(p, delta);
+        },
+        error: function (p, reason) {
+            showToast(`Gagal memuat aset Erpin (${skin.label}).`);
+            console.error('Spine load error:', reason);
+        }
+    };
+
+    if (rawDataURIs) {
+        playerConfig.rawDataURIs = rawDataURIs;
+    }
+
+    player = new spine.SpinePlayer(erpinStage, playerConfig);
+}
+
+/**
+ * ============================================================================
+ * INPUT POINTER UNTUK CUBIT PIPI, ELUS KEPALA, GELITIK & KLIK REAKSI
+ * ============================================================================
+ */
+erpinStage.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return; // Klik kanan untuk ganti skin
+    if (!player || !player.skeleton) return;
+
+    erpinStage.setPointerCapture(e.pointerId);
+    erpinStage.classList.add('pinching');
+
+    const zone = detectZoneAtPoint(e.clientX, e.clientY);
+    pinchState.active = true;
+    pinchState.pointerId = e.pointerId;
+    pinchState.mode = zone.mode;
+    pinchState.side = zone.side;
+    pinchState.startX = e.clientX;
+    pinchState.startY = e.clientY;
+    pinchState.curX = e.clientX;
+    pinchState.curY = e.clientY;
+    pinchState.pullX = 0;
+    pinchState.pullY = 0;
+    pinchState.movedDist = 0;
+    pinchState.rubEnergy = 0.25;
+    pinchState.lastFxTime = performance.now();
+
+    clearTimeout(reactionTimer);
+
+    if (zone.mode === 'pinch') {
+        playAnimSafe(['Touch_Idle'], true, 0.08);
+        playErpinVoiceForAnim('Touch_Idle', { cooldownMs: 900 });
+        spawnFxParticle(e.clientX, e.clientY, 'sweat', 2);
+    } else if (zone.mode === 'pat') {
+        playAnimSafe(['Pat_Idle'], true, 0.12);
+        playErpinVoiceForAnim('Pat_Idle', { cooldownMs: 900 });
+        spawnFxParticle(e.clientX, e.clientY - 12, 'heart', 2);
+    } else if (zone.mode === 'tickle') {
+        const played = playAnimSafe(['Tickle_Idle_1', 'Tickle_Idle_2'], true, 0.10);
+        playErpinVoiceForAnim(played || 'Tickle_Idle_1', { cooldownMs: 900 });
+        spawnFxParticle(e.clientX, e.clientY, 'note', 2);
+    }
+});
+
+erpinStage.addEventListener('pointermove', (e) => {
+    // Tetap teruskan ke paralaks window
+    state.targetMouseX = (e.clientX / width - 0.5) * 2;
+    state.targetMouseY = (e.clientY / height - 0.5) * 2;
+
+    if (!pinchState.active || e.pointerId !== pinchState.pointerId) return;
+
+    const dx = e.clientX - pinchState.curX;
+    const dy = e.clientY - pinchState.curY;
+    pinchState.movedDist += Math.hypot(dx, dy);
+    pinchState.curX = e.clientX;
+    pinchState.curY = e.clientY;
+
+    // Konversi drag piksel layar -> unit dunia Spine
+    const stageH = erpinStage.clientHeight || 500;
+    const worldPerPx = SPINE_VIEWPORT.height / stageH;
+
+    const rawPullX = (e.clientX - pinchState.startX) * worldPerPx;
+    const rawPullY = -(e.clientY - pinchState.startY) * worldPerPx; // Y Spine naik ke atas
+
+    // Kurva karet elastis (soft clamp agar tidak patah walau ditarik jauh)
+    const maxPull = 92;
+    const dist = Math.hypot(rawPullX, rawPullY);
+    if (dist > 0.001) {
+        const damped = maxPull * Math.tanh(dist / maxPull);
+        pinchState.pullX = (rawPullX / dist) * damped;
+        pinchState.pullY = (rawPullY / dist) * damped;
+        pinchState.stretch = Math.min(1, damped / maxPull);
+    }
+
+    if (pinchState.mode === 'pat' || pinchState.mode === 'tickle') {
+        const moveStep = Math.hypot(dx, dy);
+        pinchState.rubEnergy = Math.min(1.6, pinchState.rubEnergy + moveStep * 0.015);
+        pinchState.rubPhase += moveStep * 0.12;
+
+        const now = performance.now();
+        if (now - pinchState.lastFxTime > 220 && moveStep > 2) {
+            pinchState.lastFxTime = now;
+            spawnFxParticle(e.clientX, e.clientY - 12, pinchState.mode === 'pat' ? 'heart' : 'note', 1);
+        }
+    } else if (pinchState.mode === 'pinch') {
+        const now = performance.now();
+        if (now - pinchState.lastFxTime > 320 && pinchState.stretch > 0.45) {
+            pinchState.lastFxTime = now;
+            spawnFxParticle(e.clientX, e.clientY - 14, 'sparkle', 1);
+        }
+    }
+});
+
+function releasePinch(e) {
+    if (!pinchState.active) return;
+    if (e && pinchState.pointerId !== null && e.pointerId !== pinchState.pointerId) return;
+
+    erpinStage.classList.remove('pinching');
+    try {
+        if (pinchState.pointerId !== null) erpinStage.releasePointerCapture(pinchState.pointerId);
+    } catch (err) {}
+
+    const wasQuickTap = pinchState.movedDist < 9 && Math.hypot(pinchState.pullX, pinchState.pullY) < 12;
+    const prevMode = pinchState.mode;
+    const cx = pinchState.curX;
+    const cy = pinchState.curY;
+
+    pinchState.active = false;
+    pinchState.pointerId = null;
+    pinchState.pullX = 0;
+    pinchState.pullY = 0;
+
+    if (wasQuickTap) {
+        triggerTapReaction(cx, cy);
+        return;
+    }
+
+    if (prevMode === 'pinch') {
+        const played = playAnimSafe(['Touch_End', 'Angry_9', 'Shy_1'], false, 0.08);
+        playErpinVoiceForAnim('Touch_End', { force: true });
+        spawnFxParticle(cx, cy - 10, 'heart', 3);
+        const anim = played && player.skeleton.data.findAnimation(played);
+        scheduleReturnToIdle(anim ? anim.duration * 1000 : 2200);
+    } else if (prevMode === 'pat') {
+        const played = playAnimSafe(['Pat_End', 'Happy_1'], false, 0.14);
+        playErpinVoiceForAnim('Pat_End', { force: true });
+        spawnFxParticle(cx, cy - 15, 'heart', 4);
+        const anim = played && player.skeleton.data.findAnimation(played);
+        scheduleReturnToIdle(anim ? anim.duration * 1000 : 2800);
+    } else if (prevMode === 'tickle') {
+        const played = playAnimSafe(['Tickle_End', 'Happy_5'], false, 0.12);
+        playErpinVoiceForAnim('Tickle_End', { force: true });
+        spawnFxParticle(cx, cy - 10, 'sparkle', 4);
+        const anim = played && player.skeleton.data.findAnimation(played);
+        scheduleReturnToIdle(anim ? anim.duration * 1000 : 2800);
+    }
+}
+
+erpinStage.addEventListener('pointerup', releasePinch);
+erpinStage.addEventListener('pointercancel', releasePinch);
+
+erpinStage.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    loadErpinSkin(state.skinIndex + 1, true);
+});
+
+/**
+ * ============================================================================
+ * ENTITAS ELEMEN LATAR BELAKANG (BINTANG, AWAN, PARTIKEL CAHAYA, KELOPAK)
+ * ============================================================================
+ */
+let stars = [];
+let bgClouds = [];
+let fgClouds = [];
+let motes = [];
+let petals = [];
+
+function initSceneEntities() {
+    stars = [];
+    for (let i = 0; i < 65; i++) {
+        stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.65,
+            size: 1.5 + Math.random() * 3.2,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.2 + Math.random() * 2.2,
+            isFourPoint: Math.random() > 0.65
+        });
+    }
+
+    bgClouds = [
+        { x: 0.12, y: 0.72, scale: 1.25, speed: 0.004 },
+        { x: 0.48, y: 0.76, scale: 1.45, speed: 0.003 },
+        { x: 0.85, y: 0.70, scale: 1.15, speed: 0.0035 }
+    ];
+
+    fgClouds = [
+        { x: 0.05, y: 0.88, scale: 1.15, speed: 0.007 },
+        { x: 0.36, y: 0.91, scale: 1.35, speed: 0.006 },
+        { x: 0.64, y: 0.93, scale: 1.10, speed: 0.0065 }
+    ];
+
+    rebuildParticles();
+}
+
+function rebuildParticles() {
+    const counts = [
+        { motes: 18, petals: 6 },
+        { motes: 38, petals: 14 },
+        { motes: 70, petals: 26 }
+    ];
+    const cfg = counts[state.particleMode];
+
+    motes = [];
+    for (let i = 0; i < cfg.motes; i++) {
+        motes.push({
+            x: Math.random(),
+            y: Math.random(),
+            radius: 1.5 + Math.random() * 3.5,
+            speedY: -0.015 - Math.random() * 0.03,
+            phase: Math.random() * Math.PI * 2
+        });
+    }
+
+    petals = [];
+    const petalColors = ['#ffd6e0', '#ffeed6', '#fff5f7', '#ffe0b2'];
+    for (let i = 0; i < cfg.petals; i++) {
+        petals.push({
+            x: Math.random(),
+            y: Math.random(),
+            size: 4 + Math.random() * 5,
+            speedX: -0.015 - Math.random() * 0.025,
+            speedY: 0.018 + Math.random() * 0.028,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 2.5,
+            color: petalColors[i % petalColors.length]
+        });
+    }
+}
+
+/**
+ * ============================================================================
+ * FUNGSI MENGGAMBAR LANGIT, KUIL & TERAS BALKON PULAU MELAYANG CEL-SHADED CHIBI
+ * ============================================================================
+ */
+function drawSky(t) {
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    t.skyStops.forEach(s => grad.addColorStop(s.pos, s.color));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    const glowX = width * 0.76 + state.mouseX * 15;
+    const glowY = height * 0.74 + state.mouseY * 15;
+    const sunGrad = ctx.createRadialGradient(glowX, glowY, 10, glowX, glowY, width * 0.55);
+    sunGrad.addColorStop(0, 'rgba(255, 246, 209, 0.45)');
+    sunGrad.addColorStop(0.5, 'rgba(255, 214, 186, 0.15)');
+    sunGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(0, 0, width, height);
+}
+
+function drawCelestial(t) {
+    stars.forEach(s => {
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+        const sx = s.x * width + state.mouseX * 8;
+        const sy = s.y * height + state.mouseY * 8;
+
+        ctx.save();
+        ctx.globalAlpha = twinkle * t.starAlpha;
+        ctx.fillStyle = '#fff9d6';
+
+        if (s.isFourPoint) {
+            ctx.translate(sx, sy);
+            ctx.beginPath();
+            const r = s.size * 1.8;
+            ctx.moveTo(0, -r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, r);
+            ctx.quadraticCurveTo(0, 0, -r, 0);
+            ctx.quadraticCurveTo(0, 0, 0, -r);
+            ctx.fill();
+        } else {
+            ctx.beginPath();
+            ctx.arc(sx, sy, s.size * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    });
+
+    const moonX = width * 0.16 + state.mouseX * 14;
+    const moonY = height * 0.21 + state.mouseY * 14;
+    const moonR = Math.min(width, height) * 0.055;
+
+    ctx.save();
+    const moonAura = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 2.8);
+    moonAura.addColorStop(0, 'rgba(255, 245, 190, 0.35)');
+    moonAura.addColorStop(1, 'rgba(255, 245, 190, 0)');
+    ctx.fillStyle = moonAura;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(moonX, moonY);
+    ctx.rotate(-0.25);
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR, 0.25 * Math.PI, 1.75 * Math.PI, false);
+    ctx.bezierCurveTo(
+        moonR * 0.15, -moonR * 0.55,
+        moonR * 0.15, moonR * 0.55,
+        Math.cos(0.25 * Math.PI) * moonR, Math.sin(0.25 * Math.PI) * moonR
+    );
+    ctx.closePath();
+
+    ctx.fillStyle = t.moonColor;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = t.outline;
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawChibiCloud(cx, cy, scale, fillMain, fillShadow, outlineColor, hasOutline = true) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    ctx.beginPath();
+    ctx.moveTo(-132, 34);
+    ctx.bezierCurveTo(-150, 34, -152, -8, -112, -12);
+    ctx.bezierCurveTo(-104, -56, -40, -68, -10, -34);
+    ctx.bezierCurveTo(18, -62, 82, -52, 92, -10);
+    ctx.bezierCurveTo(138, -8, 144, 34, 124, 34);
+    ctx.closePath();
+
+    ctx.fillStyle = fillMain;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = fillShadow;
+    ctx.fillRect(-160, 15, 320, 26);
+    ctx.restore();
+
+    if (hasOutline) {
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = outlineColor;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function drawFloatingSanctuary(t) {
+    const px = state.mouseX * 24;
+    const py = state.mouseY * 18;
+    const floatY = Math.sin(state.time * 1.1) * 7;
+
+    const baseX = width * 0.23 + px;
+    const baseY = height * 0.56 + py + floatY;
+    const scale = Math.min(width, height) / 920;
+
+    ctx.save();
+    ctx.translate(baseX, baseY);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 0.78;
+
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = t.outline;
+    ctx.lineJoin = 'round';
+
+    ctx.fillStyle = '#a894a8';
+    ctx.beginPath();
+    ctx.moveTo(-125, 20);
+    ctx.lineTo(125, 20);
+    ctx.lineTo(75, 85);
+    ctx.lineTo(15, 120);
+    ctx.lineTo(-45, 92);
+    ctx.lineTo(-95, 65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#c5d6b8';
+    ctx.beginPath();
+    ctx.roundRect(-132, 8, 264, 18, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    const drawTower = (tx, tw, th) => {
+        ctx.fillStyle = t.sanctuaryWall;
+        ctx.fillRect(tx - tw / 2, -th, tw, th + 8);
+        ctx.strokeRect(tx - tw / 2, -th, tw, th + 8);
+
+        ctx.fillStyle = t.sanctuaryRoof;
+        ctx.beginPath();
+        ctx.arc(tx, -th, tw / 2 + 2, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tx, -th - tw / 2 - 14);
+        ctx.lineTo(tx, -th - tw / 2 - 2);
+        ctx.stroke();
+    };
+
+    drawTower(-75, 34, 72);
+    drawTower(75, 34, 72);
+
+    ctx.fillStyle = t.sanctuaryWall;
+    ctx.fillRect(-52, -96, 104, 104);
+    ctx.strokeRect(-52, -96, 104, 104);
+
+    ctx.fillStyle = t.sanctuaryRoof;
+    ctx.beginPath();
+    ctx.arc(0, -96, 52, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath();
+    ctx.moveTo(0, -172);
+    ctx.lineTo(9, -158);
+    ctx.lineTo(0, -146);
+    ctx.lineTo(-9, -158);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = t.sanctuaryTrim;
+    ctx.beginPath();
+    ctx.arc(0, -32, 22, Math.PI, 0);
+    ctx.lineTo(22, 8);
+    ctx.lineTo(-22, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// Teras Balkon Pulau Melayang Cel-Shaded Chibi tepat di bawah kaki Erpin
+function drawErpinPlatform(t) {
+    const layout = getPlatformLayout();
+    const { footCenterX, footGroundY, s } = layout;
+
+    ctx.save();
+
+    // A. Awan lembut di belakang & bawah tebing pulau melayang
+    drawChibiCloud(
+        footCenterX - 185 * s,
+        footGroundY + 56 * s,
+        s * 1.15,
+        t.cloudMid,
+        t.cloudShadow,
+        t.outline,
+        true
+    );
+
+    const leftX = footCenterX - 245 * s;
+    const rightX = footCenterX + 245 * s;
+    const deckTopY = footGroundY - 30 * s;
+    const deckFrontY = footGroundY + 26 * s;
+    const trimBottomY = deckFrontY + 16 * s;
+
+    ctx.lineWidth = Math.max(2, 2.5 * s);
+    ctx.strokeStyle = t.outline;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // B. Badan Tebing Batu Pulau Melayang Berfaset Cel-Shaded
+    ctx.fillStyle = t.platformRock;
+    ctx.beginPath();
+    ctx.moveTo(leftX + 22 * s, trimBottomY - 4 * s);
+    ctx.lineTo(rightX - 22 * s, trimBottomY - 4 * s);
+    ctx.lineTo(rightX - 48 * s, trimBottomY + 46 * s);
+    ctx.lineTo(footCenterX + 110 * s, trimBottomY + 76 * s);
+    ctx.lineTo(footCenterX + 16 * s, trimBottomY + 90 * s);
+    ctx.lineTo(footCenterX - 94 * s, trimBottomY + 70 * s);
+    ctx.lineTo(leftX + 56 * s, trimBottomY + 40 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Faset tengah (mid-tone cel shading)
+    ctx.fillStyle = t.platformRockMid;
+    ctx.beginPath();
+    ctx.moveTo(footCenterX - 38 * s, trimBottomY - 2 * s);
+    ctx.lineTo(footCenterX + 128 * s, trimBottomY - 2 * s);
+    ctx.lineTo(footCenterX + 110 * s, trimBottomY + 76 * s);
+    ctx.lineTo(footCenterX + 16 * s, trimBottomY + 90 * s);
+    ctx.lineTo(footCenterX - 26 * s, trimBottomY + 48 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Faset kanan (bayangan gelap cel shading)
+    ctx.fillStyle = t.platformRockShadow;
+    ctx.beginPath();
+    ctx.moveTo(footCenterX + 128 * s, trimBottomY - 2 * s);
+    ctx.lineTo(rightX - 22 * s, trimBottomY - 4 * s);
+    ctx.lineTo(rightX - 48 * s, trimBottomY + 46 * s);
+    ctx.lineTo(footCenterX + 110 * s, trimBottomY + 76 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sulur tanaman merambat lucu di tepi tebing
+    const drawVine = (vx, vy, len, flip = 1) => {
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.quadraticCurveTo(vx - 8 * s * flip, vy + len * 0.5, vx + 3 * s * flip, vy + len);
+        ctx.strokeStyle = t.outline;
+        ctx.lineWidth = Math.max(1.8, 2.1 * s);
+        ctx.stroke();
+
+        ctx.fillStyle = t.platformGrass;
+        ctx.beginPath();
+        ctx.ellipse(vx - 5 * s * flip, vy + len * 0.42, 6 * s, 3.4 * s, -0.4 * flip, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.platformGrassHighlight;
+        ctx.beginPath();
+        ctx.ellipse(vx + 4 * s * flip, vy + len * 0.84, 5.5 * s, 3.2 * s, 0.45 * flip, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    };
+    drawVine(leftX + 64 * s, trimBottomY + 6 * s, 38 * s, 1);
+    drawVine(footCenterX - 96 * s, trimBottomY + 14 * s, 44 * s, -1);
+    drawVine(rightX - 72 * s, trimBottomY + 8 * s, 34 * s, -1);
+
+    // C. Lantai Teras Batu Marmer Perspektif
+    ctx.lineWidth = Math.max(2, 2.5 * s);
+    ctx.fillStyle = t.platformTop;
+    ctx.beginPath();
+    ctx.moveTo(leftX + 34 * s, deckTopY);
+    ctx.lineTo(rightX - 34 * s, deckTopY);
+    ctx.quadraticCurveTo(rightX - 6 * s, deckTopY + 2 * s, rightX, deckFrontY);
+    ctx.lineTo(leftX, deckFrontY);
+    ctx.quadraticCurveTo(leftX + 6 * s, deckTopY + 2 * s, leftX + 34 * s, deckTopY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pola Ubin Marmer Perspektif + Cel-Shaded Tone Alternatif
+    ctx.save();
+    ctx.clip();
+
+    // Shading cel lembut di area tepi depan lantai marmer
+    ctx.fillStyle = t.platformTopShade;
+    ctx.fillRect(leftX, deckFrontY - 12 * s, rightX - leftX, 14 * s);
+
+    // Kotak ubin selang-seling bernuansa lembut
+    const cols = 6;
+    const midY = (deckTopY + deckFrontY) * 0.5;
+    for (let i = 0; i < cols; i++) {
+        const t0 = i / cols;
+        const t1 = (i + 1) / cols;
+        if (i % 2 === 0) {
+            const topX0 = (leftX + 34 * s) + (rightX - leftX - 68 * s) * t0;
+            const topX1 = (leftX + 34 * s) + (rightX - leftX - 68 * s) * t1;
+            const midX0 = (leftX + 16 * s) + (rightX - leftX - 32 * s) * t0;
+            const midX1 = (leftX + 16 * s) + (rightX - leftX - 32 * s) * t1;
+            ctx.fillStyle = 'rgba(230, 195, 175, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(topX0, deckTopY);
+            ctx.lineTo(topX1, deckTopY);
+            ctx.lineTo(midX1, midY);
+            ctx.lineTo(midX0, midY);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+
+    // Garis nat ubin marmer
+    ctx.strokeStyle = t.platformTileLine;
+    ctx.lineWidth = Math.max(1.4, 1.8 * s);
+    ctx.beginPath();
+    ctx.moveTo(leftX, midY);
+    ctx.lineTo(rightX, midY);
+    ctx.stroke();
+
+    for (let i = 1; i < cols; i++) {
+        const frac = i / cols;
+        const tx = (leftX + 34 * s) + (rightX - leftX - 68 * s) * frac;
+        const bx = leftX + (rightX - leftX) * frac;
+        ctx.beginPath();
+        ctx.moveTo(tx, deckTopY);
+        ctx.lineTo(bx, deckFrontY);
+        ctx.stroke();
+    }
+    ctx.restore();
+
+    // Garis ulang tepi lantai marmer agar crisp
+    ctx.lineWidth = Math.max(2, 2.5 * s);
+    ctx.strokeStyle = t.outline;
+    ctx.beginPath();
+    ctx.moveTo(leftX + 34 * s, deckTopY);
+    ctx.lineTo(rightX - 34 * s, deckTopY);
+    ctx.quadraticCurveTo(rightX - 6 * s, deckTopY + 2 * s, rightX, deckFrontY);
+    ctx.lineTo(leftX, deckFrontY);
+    ctx.quadraticCurveTo(leftX + 6 * s, deckTopY + 2 * s, leftX + 34 * s, deckTopY);
+    ctx.stroke();
+
+    // D. Lis Emas & Molding Teras Balkon
+    ctx.fillStyle = t.platformGold;
+    ctx.beginPath();
+    ctx.roundRect(leftX - 4 * s, deckFrontY - 3 * s, (rightX - leftX) + 8 * s, 19 * s, 8 * s);
+    ctx.fill();
+    ctx.stroke();
+
+    // Kilau & bayangan cel-shaded pada lis emas
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = t.platformGoldLight;
+    ctx.fillRect(leftX, deckFrontY - 2 * s, rightX - leftX, 5 * s);
+    ctx.fillStyle = t.platformGoldDark;
+    ctx.fillRect(leftX - 4 * s, deckFrontY + 9 * s, (rightX - leftX) + 8 * s, 8 * s);
+    ctx.restore();
+
+    // Stroke ulang lis emas
+    ctx.beginPath();
+    ctx.roundRect(leftX - 4 * s, deckFrontY - 3 * s, (rightX - leftX) + 8 * s, 19 * s, 8 * s);
+    ctx.stroke();
+
+    // Ornamen permata kecil di tengah lis emas balkon
+    ctx.fillStyle = '#bae6fd';
+    ctx.beginPath();
+    ctx.moveTo(footCenterX, deckFrontY + 1 * s);
+    ctx.lineTo(footCenterX + 8 * s, deckFrontY + 6.5 * s);
+    ctx.lineTo(footCenterX, deckFrontY + 12 * s);
+    ctx.lineTo(footCenterX - 8 * s, deckFrontY + 6.5 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pilar sudut kiri & kanan balkon dengan topi emas & permata
+    const drawCornerPillar = (pxPos) => {
+        const pw = 34 * s;
+        const ph = 34 * s;
+        const pyPos = deckTopY - 18 * s;
+
+        ctx.fillStyle = t.platformTop;
+        ctx.beginPath();
+        ctx.roundRect(pxPos - pw / 2, pyPos, pw, ph, 7 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.platformGold;
+        ctx.beginPath();
+        ctx.roundRect(pxPos - pw / 2 - 4 * s, pyPos - 6 * s, pw + 8 * s, 10 * s, 5 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.moveTo(pxPos, pyPos + 9 * s);
+        ctx.lineTo(pxPos + 6.5 * s, pyPos + 17 * s);
+        ctx.lineTo(pxPos, pyPos + 25 * s);
+        ctx.lineTo(pxPos - 6.5 * s, pyPos + 17 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    };
+
+    drawCornerPillar(leftX + 34 * s);
+    drawCornerPillar(rightX - 34 * s);
+
+    // E. Rumpun Rumput Kecil & Bunga Pastel di Teras Balkon
+    const drawGrassTuft = (gx, gy, tuftScale, flowerColor) => {
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.scale(tuftScale * s, tuftScale * s);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = t.outline;
+
+        ctx.fillStyle = t.platformGrass;
+        ctx.beginPath();
+        ctx.moveTo(-18, 4);
+        ctx.quadraticCurveTo(-20, -11, -9, -15);
+        ctx.quadraticCurveTo(-4, -6, 0, -20);
+        ctx.quadraticCurveTo(6, -7, 11, -14);
+        ctx.quadraticCurveTo(20, -9, 18, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Highlight daun
+        ctx.fillStyle = t.platformGrassHighlight;
+        ctx.beginPath();
+        ctx.ellipse(-3, -6, 4.5, 2.2, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (flowerColor) {
+            const drawFlower = (fx, fy, r) => {
+                ctx.fillStyle = flowerColor;
+                for (let a = 0; a < 5; a++) {
+                    const ang = (a * Math.PI * 2) / 5 - Math.PI / 2;
+                    ctx.beginPath();
+                    ctx.arc(fx + Math.cos(ang) * r, fy + Math.sin(ang) * r, r * 0.72, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#fff3b0';
+                ctx.beginPath();
+                ctx.arc(fx, fy, r * 0.55, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            };
+            drawFlower(8, -14, 3.6);
+            drawFlower(-9, -10, 2.8);
+        }
+        ctx.restore();
+    };
+
+    drawGrassTuft(leftX + 74 * s, deckTopY + 3 * s, 1.05, '#ffd6e0');
+    drawGrassTuft(footCenterX - 118 * s, deckTopY + 2 * s, 0.9, '#e0f2fe');
+    drawGrassTuft(footCenterX + 124 * s, deckTopY + 2 * s, 1.0, '#ffd6e0');
+    drawGrassTuft(rightX - 76 * s, deckTopY + 3 * s, 0.95, '#fef08a');
+
+    // F. Bayangan Pijakan (Contact Shadow) Tepat di Bawah Kedua Kaki Erpin
+    let shadowCenterX = footCenterX - 4 * s;
+    let shadowY = footGroundY - 1 * s;
+    let shadowRx = 52 * s;
+    let shadowRy = 10 * s;
+
+    // Jika Spine sudah siap, sinkronkan bayangan tepat di antara Foot_L dan Foot_R!
+    if (player && player.skeleton) {
+        const fL = getBoneScreenPos('Foot_L');
+        const fR = getBoneScreenPos('Foot_R');
+        if (fL && fR) {
+            shadowCenterX = (fL.x + fR.x) * 0.5;
+            // Saat melompat/terangkat di animasi tertentu, bayangan mengecil lembut
+            const avgFootY = (fL.y + fR.y) * 0.5;
+            const lift = Math.max(0, (footGroundY - 10 * s) - avgFootY);
+            const shrink = Math.max(0.65, 1 - lift / (160 * s));
+            shadowRx = (Math.abs(fL.x - fR.x) * 0.55 + 26 * s) * shrink;
+            shadowRy = 9.5 * s * shrink;
+        }
+    }
+
+    ctx.fillStyle = t.contactShadow;
+    ctx.beginPath();
+    ctx.ellipse(shadowCenterX, shadowY, shadowRx, shadowRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bayangan inti lebih pekat tepat di bawah sol sepatu
+    ctx.fillStyle = t.contactShadow;
+    ctx.beginPath();
+    ctx.ellipse(shadowCenterX, shadowY, shadowRx * 0.62, shadowRy * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // G. Awan Depan Lembut di Bawah Tepi Kanan Balkon
+    drawChibiCloud(
+        footCenterX + 165 * s,
+        trimBottomY + 75 * s,
+        s * 1.15,
+        t.cloudFront,
+        t.cloudShadow,
+        t.outline,
+        true
+    );
+
+    ctx.restore();
+}
+
+function updateAndDrawParticles(t, dt) {
+    motes.forEach(m => {
+        m.y += m.speedY * dt;
+        m.x += Math.sin(state.time * 1.5 + m.phase) * 0.002 * dt;
+
+        if (m.y < -0.05) {
+            m.y = 1.05;
+            m.x = Math.random();
+        }
+
+        const mx = m.x * width + state.mouseX * 45;
+        const my = m.y * height + state.mouseY * 30;
+        const pulse = 0.55 + 0.45 * Math.sin(state.time * 3 + m.phase);
+
+        ctx.save();
+        ctx.globalAlpha = pulse * 0.85;
+        const grad = ctx.createRadialGradient(mx, my, 0, mx, my, m.radius * 2.5);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.4, t.particleColor);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.radius * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    });
+
+    petals.forEach(p => {
+        p.x += p.speedX * dt;
+        p.y += p.speedY * dt;
+        p.angle += p.spin * dt;
+
+        if (p.x < -0.05 || p.y > 1.05) {
+            p.x = 0.2 + Math.random() * 0.9;
+            p.y = -0.05;
+        }
+
+        const px = p.x * width + state.mouseX * 55;
+        const py = p.y * height + state.mouseY * 35;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(p.angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size, -p.size * 0.5, p.size, p.size * 0.8, 0, p.size);
+        ctx.bezierCurveTo(-p.size, p.size * 0.8, -p.size, -p.size * 0.5, 0, -p.size);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = t.outline;
+        ctx.stroke();
+        ctx.restore();
+    });
+}
+
+function updateAndDrawFx(t, dt) {
+    fxCtx.clearRect(0, 0, width, height);
+
+    // Indikator cubit pipi lucu saat pengguna menarik pipi Erpin
+    if (pinchState.active && pinchState.mode === 'pinch') {
+        const cx = pinchState.curX;
+        const cy = pinchState.curY;
+        const pulse = 1 + Math.sin(state.time * 18) * 0.08;
+        fxCtx.save();
+        fxCtx.translate(cx, cy);
+        fxCtx.scale(pulse, pulse);
+
+        // Lingkaran cubitan lembut ala UI Trickcal
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, 18 + pinchState.stretch * 10, 0, Math.PI * 2);
+        fxCtx.fillStyle = 'rgba(255, 214, 224, 0.28)';
+        fxCtx.fill();
+        fxCtx.lineWidth = 2.2;
+        fxCtx.strokeStyle = 'rgba(255, 245, 220, 0.88)';
+        fxCtx.setLineDash([5, 4]);
+        fxCtx.stroke();
+        fxCtx.restore();
+    }
+
+    // Partikel hati, bintang, keringat, nada
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+            fxParticles.splice(i, 1);
+            continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 45 * dt;
+
+        const alpha = 1 - Math.pow(p.life / p.maxLife, 1.6);
+        fxCtx.save();
+        fxCtx.globalAlpha = alpha;
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.lineWidth = 1.8;
+        fxCtx.strokeStyle = t.outline;
+
+        if (p.type === 'heart') {
+            const s = p.size * 0.7;
+            fxCtx.fillStyle = '#ff9ebc';
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, s * 0.45);
+            fxCtx.bezierCurveTo(-s * 1.1, -s * 0.35, -s * 0.55, -s * 1.2, 0, -s * 0.45);
+            fxCtx.bezierCurveTo(s * 0.55, -s * 1.2, s * 1.1, -s * 0.35, 0, s * 0.45);
+            fxCtx.fill();
+            fxCtx.stroke();
+        } else if (p.type === 'sweat') {
+            const s = p.size * 0.65;
+            fxCtx.fillStyle = '#bae6fd';
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -s);
+            fxCtx.quadraticCurveTo(s * 0.85, s * 0.2, 0, s * 0.85);
+            fxCtx.quadraticCurveTo(-s * 0.85, s * 0.2, 0, -s);
+            fxCtx.fill();
+            fxCtx.stroke();
+        } else if (p.type === 'note') {
+            fxCtx.fillStyle = '#fde68a';
+            fxCtx.beginPath();
+            fxCtx.ellipse(-2, 4, 4.5, 3.3, -0.35, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.stroke();
+            fxCtx.beginPath();
+            fxCtx.moveTo(2, 3);
+            fxCtx.lineTo(2, -9);
+            fxCtx.lineTo(8, -6);
+            fxCtx.stroke();
+        } else {
+            const r = p.size * 0.9;
+            fxCtx.fillStyle = '#fff3b0';
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -r);
+            fxCtx.quadraticCurveTo(0, 0, r, 0);
+            fxCtx.quadraticCurveTo(0, 0, 0, r);
+            fxCtx.quadraticCurveTo(0, 0, -r, 0);
+            fxCtx.quadraticCurveTo(0, 0, 0, -r);
+            fxCtx.fill();
+            fxCtx.stroke();
+        }
+        fxCtx.restore();
+    }
+}
+
+/**
+ * ============================================================================
+ * ANIMATION LOOP UTAMA
+ * ============================================================================
+ */
+let lastTimestamp = 0;
+
+function animate(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+    lastTimestamp = timestamp;
+    state.time += dt;
+
+    if (state.parallax) {
+        state.mouseX += (state.targetMouseX - state.mouseX) * 0.06;
+        state.mouseY += (state.targetMouseY - state.mouseY) * 0.06;
+    } else {
+        state.mouseX += (0 - state.mouseX) * 0.06;
+        state.mouseY += (0 - state.mouseY) * 0.06;
+    }
+
+    const t = THEMES[state.theme];
+    const baseScale = Math.min(width, height) / 850;
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawSky(t);
+    drawCelestial(t);
+
+    bgClouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x > 1.2) c.x = -0.2;
+        drawChibiCloud(
+            c.x * width + state.mouseX * 18,
+            c.y * height + state.mouseY * 12,
+            c.scale * baseScale,
+            t.cloudBack,
+            t.cloudShadow,
+            t.outline,
+            false
+        );
+    });
+
+    drawFloatingSanctuary(t);
+
+    fgClouds.forEach(c => {
+        c.x += c.speed * dt;
+        if (c.x > 1.22) c.x = -0.22;
+        drawChibiCloud(
+            c.x * width + state.mouseX * 32,
+            c.y * height + state.mouseY * 20,
+            c.scale * baseScale,
+            t.cloudMid,
+            t.cloudShadow,
+            t.outline,
+            true
+        );
+    });
+
+    // Teras Balkon Pulau Melayang + Bayangan Pijakan tepat di bawah kaki Erpin
+    drawErpinPlatform(t);
+    updateStageGeometry();
+
+    // Partikel atmosfer
+    updateAndDrawParticles(t, dt);
+
+    // Efek partikel & indikator cubitan
+    updateAndDrawFx(t, dt);
+
+    requestAnimationFrame(animate);
+}
+
+/**
+ * ============================================================================
+ * KONTROL UI, KEYBOARD, RESIZE & AUTO-HIDE
+ * ============================================================================
+ */
+function handleResize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    bgCanvas.width = Math.round(width * dpr);
+    bgCanvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    fxCanvas.width = Math.round(width * dpr);
+    fxCanvas.height = Math.round(height * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    updateStageGeometry();
+}
+
+window.addEventListener('resize', handleResize);
+
+let uiHideTimer = null;
+const controlDock = document.getElementById('control-dock');
+const interactionHint = document.getElementById('interaction-hint');
+
+function showUI() {
+    controlDock.classList.remove('hidden-ui');
+    clearTimeout(uiHideTimer);
+    uiHideTimer = setTimeout(() => {
+        controlDock.classList.add('hidden-ui');
+    }, 3200);
+}
+
+window.addEventListener('mousemove', (e) => {
+    state.targetMouseX = (e.clientX / width - 0.5) * 2;
+    state.targetMouseY = (e.clientY / height - 0.5) * 2;
+    showUI();
+});
+
+window.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+        state.targetMouseX = (e.touches[0].clientX / width - 0.5) * 2;
+        state.targetMouseY = (e.touches[0].clientY / height - 0.5) * 2;
+    }
+    showUI();
+}, { passive: true });
+
+window.addEventListener('keydown', (e) => {
+    const key = (e.key || '').toLowerCase();
+    if (key >= '1' && key <= '6') {
+        loadErpinSkin(parseInt(key, 10) - 1, true);
+    } else if (key === 'h') {
+        controlDock.classList.toggle('hidden-ui');
+        interactionHint.classList.toggle('hidden-ui');
+    } else if (key === 'm') {
+        setVoiceLang(state.voiceLang === 'off' ? 'kor' : 'off');
+    } else if (key === ' ') {
+        e.preventDefault();
+        const rect = erpinStage.getBoundingClientRect();
+        triggerTapReaction(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45);
+    }
+});
+
+function setTheme(themeName) {
+    state.theme = themeName;
+    ['twilight', 'night', 'dawn'].forEach(id => {
+        const btn = document.getElementById('btn-' + id);
+        if (btn) btn.classList.toggle('active', id === themeName);
+    });
+}
+
+function setSkin(idx) {
+    loadErpinSkin(idx, true);
+}
+
+function setVoiceLang(lang) {
+    state.voiceLang = lang;
+    ['kor', 'jpn', 'off'].forEach(id => {
+        const btn = document.getElementById('btn-voice-' + id);
+        if (btn) btn.classList.toggle('active', id === lang);
+    });
+    if (lang === 'off') {
+        stopErpinVoice();
+        showToast('Suara Erpin: Mati');
+    } else {
+        showToast(`Suara Erpin: ${lang === 'kor' ? 'Korea (KR)' : 'Jepang (JP)'}`);
+        playErpinVoiceForAnim('Skin_Change', { force: true });
+    }
+}
+
+function setActionMode(mode) {
+    state.actionMode = mode;
+    ['auto', 'pinch', 'pat', 'tickle'].forEach(id => {
+        const btn = document.getElementById('btn-mode-' + id);
+        if (btn) btn.classList.toggle('active', id === mode);
+    });
+}
+
+function toggleParticles() {
+    state.particleMode = (state.particleMode + 1) % 3;
+    const labels = ['✨ Partikel: Sedikit', '✨ Partikel: Normal', '✨ Partikel: Ramai'];
+    document.getElementById('btn-particles').textContent = labels[state.particleMode];
+    rebuildParticles();
+}
+
+function toggleParallax() {
+    state.parallax = !state.parallax;
+    document.getElementById('btn-parallax').textContent = state.parallax ? '🧭 Paralaks: ON' : '🧭 Paralaks: OFF';
+}
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+        document.exitFullscreen().catch(() => {});
+    }
+}
+
+let toastTimer = null;
+function showToast(text) {
+    const toast = document.getElementById('toast-msg');
+    toast.textContent = text;
+    toast.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+    }, 3000);
+}
+
+window.onload = function () {
+    handleResize();
+    initSceneEntities();
+    showUI();
+    setTimeout(() => {
+        interactionHint.classList.add('hidden-ui');
+    }, 8500);
+    loadErpinSkin(0);
+    requestAnimationFrame(animate);
+};
+</script>
+</body>
+</html>
