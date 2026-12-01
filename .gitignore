@@ -1,0 +1,31 @@
+# OS / Explorer junk
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.suo
+*.swp
+*~
+
+# Logs & temp
+*.log
+*.tmp
+*.temp
+*.bak
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Node (kalau nanti ada tooling)
+node_modules/
+npm-debug.log*
+
+# Freebuff Desktop metadata
+.freebuff/project-id
