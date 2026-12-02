@@ -243,6 +243,78 @@
                 linear-gradient(180deg, rgba(20, 14, 30, 0.10) 0%, rgba(20, 14, 30, 0) 18%, rgba(20, 14, 30, 0) 86%, rgba(20, 14, 30, 0.12) 100%);
         }
 
+        /* Baki makanan/hadiah yang bisa diseret ke Erpin */
+        #food-tray {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 16px;
+            color: #fff7ed;
+            font-size: 11px;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            transform: translateX(-50%);
+        }
+        #food-tray.hidden-ui {
+            opacity: 0;
+            transform: translate(-50%, 14px);
+            pointer-events: none;
+        }
+        #food-tray .food-hint {
+            color: rgba(255, 249, 235, 0.72);
+            font-size: 10px;
+            max-width: 132px;
+            line-height: 1.25;
+        }
+        .food-item {
+            font-size: 22px;
+            line-height: 1;
+            padding: 6px 9px;
+            border: 1px solid rgba(255, 235, 210, 0.22);
+            border-radius: 12px;
+            background: rgba(255, 235, 210, 0.12);
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+        .food-item:hover {
+            transform: translateY(-2px) scale(1.06);
+            background: rgba(255, 235, 210, 0.26);
+        }
+        .food-item:active {
+            cursor: grabbing;
+        }
+
+        /* Bayangan item yang sedang diseret */
+        #food-ghost {
+            position: fixed;
+            z-index: 60;
+            pointer-events: none;
+            font-size: 30px;
+            line-height: 1;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 6px 10px rgba(28, 18, 42, 0.5));
+            transition: transform 0.12s ease;
+        }
+        #food-ghost.over-target {
+            transform: translate(-50%, -50%) scale(1.3);
+        }
+
+        /* Getaran singkat saat jidat Erpin ditepuk */
+        @keyframes impactShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            18% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+            42% { transform: translate(4px, -2px) rotate(0.6deg); }
+            68% { transform: translate(-2px, 1px) rotate(-0.3deg); }
+        }
+        #erpin-stage.impact-hit {
+            animation: impactShake 0.42s ease-out;
+        }
+
         @media (max-width: 900px) {
             #control-dock {
                 gap: 5px;
@@ -303,15 +375,6 @@
             <button onclick="setActionMode('tickle')" id="btn-mode-tickle" class="btn-chip" title="Selalu menggelitik">Gelitik</button>
         </div>
 
-        <div class="dock-group dock-group-hide-sm">
-            <span class="dock-label">🍡 Interaksi</span>
-            <button onclick="giveReaction('makan')" class="btn-chip" title="Beri makan — animasi Eat_1..11">🍰 Makan</button>
-            <button onclick="giveReaction('roti')" class="btn-chip" title="Beri roti — animasi Bbang">🥖 Roti</button>
-            <button onclick="giveReaction('hadiah')" class="btn-chip" title="Beri hadiah — animasi Present_1..3">🎁 Hadiah</button>
-            <button onclick="giveReaction('sedih')" class="btn-chip" title="Tegur Erpin — animasi Sad_1..17">🙅 Tegur</button>
-            <button onclick="giveReaction('hantam')" class="btn-chip" title="Hantam — animasi Smash_End">💥 Hantam</button>
-        </div>
-
         <div class="dock-group">
             <span class="dock-label">🔊 Suara</span>
             <button onclick="setVoiceLang('kor')" id="btn-voice-kor" class="btn-chip active" title="Suara Korea (Trickcal KR)">KR</button>
@@ -326,9 +389,18 @@
         </div>
     </div>
 
+    <!-- Baki makanan & hadiah: seret ke Erpin -->
+    <div id="food-tray" class="glass-pill">
+        <span class="dock-label">🍡 Untuk Erpin</span>
+        <button class="food-item" data-food="makan" title="Seret ke mulut Erpin">🍰</button>
+        <button class="food-item" data-food="roti" title="Seret ke mulut Erpin">🥖</button>
+        <button class="food-item" data-food="hadiah" title="Seret ke badan Erpin">🎁</button>
+        <span class="food-hint">seret ke mulutnya — kalau cuma dirayu dia ngiler</span>
+    </div>
+
     <!-- Petunjuk interaksi singkat -->
     <div id="interaction-hint" class="glass-pill">
-        👆 <b>Kepala</b> dipuji &nbsp;·&nbsp; <b>pipi</b> gemas &nbsp;·&nbsp; <b>perut</b> dia lapar &nbsp;·&nbsp; <b>kaki</b> kesal &nbsp;|&nbsp; 🍰 <b>Makan / roti / hadiah / tegur</b> lewat tombol di atas &nbsp;|&nbsp; 🤏 <b>Tarik pipi keras</b> bikin kesal &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
+        🍰 <b>Seret makanan</b> ke mulutnya untuk memberi makan &nbsp;·&nbsp; cuma dirayu = <b>ngiler</b> &nbsp;|&nbsp; 👆 <b>Tepuk jidat</b> = hantam &nbsp;·&nbsp; <b>tepuk paha</b> = tegur &nbsp;·&nbsp; <b>pipi</b> gemas &nbsp;·&nbsp; <b>ubun-ubun</b> dipuji &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
     </div>
 
     <!-- Kotak pesan notifikasi halus -->
@@ -652,9 +724,10 @@ const REACTION_FAMILIES = {
         voice: ['Board', 'DeckSetting1', 'DeckSetting2', 'Stage']
     },
     hantam: {
-        label: 'Hantam', icon: '💥', fx: 'sparkle', burst: 6,
+        label: 'Dihantam', icon: '💥', fx: 'impact', burst: 4, impact: true,
         names: ['Smash_End_1', 'Smash_End_2'],
-        voice: ['HeroSkill', 'Trickcal2', 'Victory2']
+        // Baris kesakitan (Die/Defeat), bukan baris skill/ucapan biasa.
+        voice: ['Die1', 'Die2', 'Defeat1']
     }
 };
 
@@ -702,14 +775,198 @@ function triggerReaction(familyKey, clientX, clientY) {
         fxY = anchor.y;
     }
     spawnFxParticle(fxX, fxY - 10, family.fx, family.burst);
+    if (family.impact) playImpactFx(fxX, fxY);
     showToast(`${family.icon} ${family.label} · ${animName}`);
     return animName;
 }
 
-// Dipanggil tombol interaksi di control dock (makan, hadiah, dst).
-function giveReaction(familyKey) {
-    return triggerReaction(familyKey);
+/**
+ * Efek benturan: "duk" rendah + desis pendek, supaya tepukan jidat
+ * terdengar seperti kena hantam, bukan sekadar suara animasi.
+ */
+let impactAudioCtx = null;
+
+function playImpactThud() {
+    if (state.voiceLang === 'off') return;
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!impactAudioCtx) impactAudioCtx = new Ctx();
+        if (impactAudioCtx.state === 'suspended') impactAudioCtx.resume();
+        const now = impactAudioCtx.currentTime;
+
+        const osc = impactAudioCtx.createOscillator();
+        const oscGain = impactAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(56, now + 0.16);
+        oscGain.gain.setValueAtTime(0.3 * state.voiceVolume, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(oscGain).connect(impactAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+
+        const dur = 0.09;
+        const frames = Math.ceil(impactAudioCtx.sampleRate * dur);
+        const buffer = impactAudioCtx.createBuffer(1, frames, impactAudioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < frames; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 2.2);
+        }
+        const noise = impactAudioCtx.createBufferSource();
+        const noiseGain = impactAudioCtx.createGain();
+        const filter = impactAudioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1500;
+        noiseGain.gain.value = 0.16 * state.voiceVolume;
+        noise.buffer = buffer;
+        noise.connect(filter).connect(noiseGain).connect(impactAudioCtx.destination);
+        noise.start(now);
+    } catch (e) {}
 }
+
+let impactTimer = null;
+
+function playImpactFx(x, y) {
+    playImpactThud();
+    spawnFxParticle(x, y, 'impact', 3);
+    erpinStage.classList.remove('impact-hit');
+    void erpinStage.offsetWidth;
+    erpinStage.classList.add('impact-hit');
+    clearTimeout(impactTimer);
+    impactTimer = setTimeout(() => erpinStage.classList.remove('impact-hit'), 460);
+}
+
+/**
+ * ============================================================================
+ * SERET MAKANAN & HADIAH KE ERPIN
+ * ============================================================================
+ * 🍰 / 🥖 diseret ke mulut  -> Erpin makan (Eat / Bbang)
+ * diseret dekat wajah lalu dilepas tanpa diberikan -> dia ngiler (Hungry)
+ * 🎁 diseret ke badannya    -> dia menerima hadiah (Present)
+ */
+const foodDrag = {
+    active: false,
+    familyKey: null,
+    icon: '',
+    pointerId: null,
+    ghost: null,
+    overTarget: false
+};
+
+function getFeedTarget(familyKey) {
+    const rect = erpinStage.getBoundingClientRect();
+    const head = getBoneScreenPos('Head');
+    const refX = head ? head.x : rect.left + rect.width * 0.5;
+    const refY = head ? head.y : rect.top + rect.height * 0.42;
+    const feedRadius = rect.height * 0.13;
+    const nearRadius = rect.height * 0.34;
+
+    if (familyKey === 'hadiah') {
+        const body = getBoneScreenPos('Body_2');
+        return {
+            x: body ? body.x : refX,
+            y: body ? body.y : refY + rect.height * 0.12,
+            radius: rect.height * 0.17,
+            nearRadius: nearRadius,
+            drool: false
+        };
+    }
+
+    const mouth = getBoneScreenPos('Mouth');
+    const maxOffset = rect.height * 0.18;
+    if (mouth && Math.hypot(mouth.x - refX, mouth.y - refY) <= maxOffset) {
+        return { x: mouth.x, y: mouth.y, radius: feedRadius, nearRadius: nearRadius, drool: true };
+    }
+    return {
+        x: refX,
+        y: refY - rect.height * 0.03,
+        radius: feedRadius,
+        nearRadius: nearRadius,
+        drool: true
+    };
+}
+
+function onFoodDragMove(event) {
+    if (!foodDrag.active || event.pointerId !== foodDrag.pointerId) return;
+    if (foodDrag.ghost) {
+        foodDrag.ghost.style.left = `${event.clientX}px`;
+        foodDrag.ghost.style.top = `${event.clientY}px`;
+    }
+    const target = getFeedTarget(foodDrag.familyKey);
+    const over = Math.hypot(event.clientX - target.x, event.clientY - target.y) <= target.radius;
+    if (foodDrag.ghost) foodDrag.ghost.classList.toggle('over-target', over);
+    foodDrag.overTarget = over;
+}
+
+function endFoodDrag(event) {
+    if (!foodDrag.active) return;
+    if (event && foodDrag.pointerId !== null && event.pointerId !== foodDrag.pointerId) return;
+
+    const familyKey = foodDrag.familyKey;
+    const icon = foodDrag.icon;
+    const family = REACTION_FAMILIES[familyKey];
+    const x = event ? event.clientX : 0;
+    const y = event ? event.clientY : 0;
+
+    foodDrag.active = false;
+    foodDrag.overTarget = false;
+    foodDrag.pointerId = null;
+    window.removeEventListener('pointermove', onFoodDragMove);
+    window.removeEventListener('pointerup', endFoodDrag);
+    window.removeEventListener('pointercancel', endFoodDrag);
+    if (foodDrag.ghost) foodDrag.ghost.remove();
+    foodDrag.ghost = null;
+
+    const target = getFeedTarget(familyKey);
+    const dist = Math.hypot(x - target.x, y - target.y);
+
+    if (dist <= target.radius) {
+        triggerReaction(familyKey, target.x, target.y);
+        spawnFxParticle(target.x, target.y, 'sparkle', 4);
+        return;
+    }
+
+    // Cuma dirayu, tidak diberikan: makanan bikin Erpin ngiler.
+    if (target.drool && dist <= target.nearRadius) {
+        triggerReaction('lapar', target.x, target.y);
+        spawnFxParticle(target.x, target.y + 6, 'sweat', 3);
+        showToast(`${icon} Cuma dirayu… Erpin ngiler`);
+        return;
+    }
+
+    showToast(`${icon} ${family ? family.label : 'Item'} tidak jadi diberikan`);
+}
+
+function startFoodDrag(event, familyKey, icon) {
+    if (foodDrag.active) return;
+    event.preventDefault();
+    interruptIdleDirector();
+
+    foodDrag.active = true;
+    foodDrag.familyKey = familyKey;
+    foodDrag.icon = icon;
+    foodDrag.pointerId = event.pointerId;
+    foodDrag.overTarget = false;
+
+    const ghost = document.createElement('div');
+    ghost.id = 'food-ghost';
+    ghost.textContent = icon;
+    ghost.style.left = `${event.clientX}px`;
+    ghost.style.top = `${event.clientY}px`;
+    document.body.appendChild(ghost);
+    foodDrag.ghost = ghost;
+
+    window.addEventListener('pointermove', onFoodDragMove);
+    window.addEventListener('pointerup', endFoodDrag);
+    window.addEventListener('pointercancel', endFoodDrag);
+}
+
+document.querySelectorAll('.food-item').forEach((item) => {
+    item.addEventListener('pointerdown', (event) => {
+        startFoodDrag(event, item.dataset.food, item.textContent.trim());
+    });
+});
 
 // ============================================================================
 // SISTEM VOICE ERPIN (KOR / JPN) SESUAI ANIMASI & SKIN DI GAME
@@ -1227,42 +1484,60 @@ function detectZoneAtPoint(clientX, clientY) {
         return { mode: 'tickle', side: 'center', intent: 'lapar' };
     }
 
-    const patPos = getBoneScreenPos('Character_Pat');
-    const ticklePos = getBoneScreenPos('Character_Tickle');
-    const { leftScreenCheek, rightScreenCheek, head } = getCheekCentersScreen();
-    const scaleRef = erpinStage.getBoundingClientRect().height || 500;
+    const rect = erpinStage.getBoundingClientRect();
+    const scaleRef = rect.height || 500;
+    const relY = (clientY - rect.top) / (rect.height || 1);
+    const relX = (clientX - rect.left) / (rect.width || 1);
 
-    // 1. Cek area kepala atas (Elus kepala)
-    if (patPos && clientY < patPos.y + scaleRef * 0.04 && Math.abs(clientX - patPos.x) < scaleRef * 0.20) {
+    const ticklePos = getBoneScreenPos('Character_Tickle');
+    const headPos = getBoneScreenPos('Head');
+    const patPos = getBoneScreenPos('Character_Pat');
+    const { leftScreenCheek, rightScreenCheek } = getCheekCentersScreen();
+
+    const dR = Math.hypot(clientX - leftScreenCheek.x, clientY - leftScreenCheek.y);
+    const dL = Math.hypot(clientX - rightScreenCheek.x, clientY - rightScreenCheek.y);
+
+    // Tulang Head ada di dagu, Character_Pat di ubun-ubun: selisihnya = tinggi kepala.
+    // Semua zona kepala dihitung relatif terhadap dua titik itu (0 = atas stage).
+    const chinY = headPos ? (headPos.y - rect.top) / (rect.height || 1) : 0.43;
+    const topY = patPos ? (patPos.y - rect.top) / (rect.height || 1) : chinY - 0.16;
+    const headSpan = Math.max(0.06, chinY - topY);
+    const headRelX = headPos ? (headPos.x - rect.left) / (rect.width || 1) : 0.5;
+    const nearHeadX = Math.abs(relX - headRelX) < 0.20;
+
+    // 1. Ubun-ubun: elus kepala = dipuji
+    if (nearHeadX && relY < chinY - headSpan * 0.66) {
         return { mode: 'pat', side: 'center', intent: 'puji' };
     }
 
-    // 2. Cek area pipi langsung (Cubit pipi ala Trickcal)
-    const dR = Math.hypot(clientX - leftScreenCheek.x, clientY - leftScreenCheek.y);
-    const dL = Math.hypot(clientX - rightScreenCheek.x, clientY - rightScreenCheek.y);
-    const dHead = head ? Math.hypot(clientX - head.x, clientY - head.y) : 9999;
+    // 2. Jidat (tengah dahi): tepuk pelan = hantam (Smash_End + efek impact)
+    if (relY < chinY - headSpan * 0.33 && Math.abs(relX - headRelX) < 0.10) {
+        return { mode: 'pat', side: 'center', intent: 'hantam' };
+    }
 
-    if (Math.min(dR, dL) < scaleRef * 0.12) {
+    // 3. Wajah & pipi: cubit gemas
+    if (nearHeadX && relY < chinY + 0.01) {
         return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'malu' };
     }
 
-    // 3. Cek area perut / dada (Gelitik)
-    if (ticklePos && Math.hypot(clientX - ticklePos.x, clientY - ticklePos.y) < scaleRef * 0.14) {
+    // 4. Perut: disentuh = dia lapar (lanjut beri makan dengan menyeret makanan)
+    if (ticklePos && relY >= chinY + 0.05 && relY < 0.62 &&
+        Math.hypot(clientX - ticklePos.x, clientY - ticklePos.y) < scaleRef * 0.11) {
         return { mode: 'tickle', side: 'center', intent: 'lapar' };
     }
 
-    // 4. Area wajah umum tetap memicu cubit pipi terdekat
-    if (dHead < scaleRef * 0.18) {
-        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'malu' };
+    // 5. Paha: tepuk pelan = ditegur (Sad)
+    if (relY >= 0.66 && relY < 0.84) {
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'sedih' };
     }
 
-    // 5. Di luar badan (kaki / bawah gaun): disentuh sembarangan bikin kesal
-    const nearFeet = !!ticklePos && clientY > ticklePos.y + scaleRef * 0.12;
-    return {
-        mode: 'pinch',
-        side: dR <= dL ? 'right' : 'left',
-        intent: nearFeet ? 'kesal' : 'kaget'
-    };
+    // 6. Kaki: disentuh sembarangan bikin kesal
+    if (relY >= 0.84) {
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'kesal' };
+    }
+
+    // 7. Area lain di sekitar Erpin: dia kaget
+    return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'kaget' };
 }
 
 function playAnimSafe(candidates, loop = false, mix = 0.12) {
@@ -1549,7 +1824,7 @@ erpinStage.addEventListener('pointerdown', (e) => {
     if (!player || !player.skeleton) return;
 
     interruptIdleDirector();
-    erpinStage.setPointerCapture(e.pointerId);
+    try { erpinStage.setPointerCapture(e.pointerId); } catch (err) {}
     erpinStage.classList.add('pinching');
 
     const zone = detectZoneAtPoint(e.clientX, e.clientY);
@@ -2429,6 +2704,22 @@ function updateAndDrawFx(t, dt) {
             fxCtx.lineTo(2, -9);
             fxCtx.lineTo(8, -6);
             fxCtx.stroke();
+        } else if (p.type === 'impact') {
+            // Benturan: garis ledak radial + cincin tipis
+            const r = p.size * 1.5;
+            fxCtx.lineWidth = 2.6;
+            fxCtx.strokeStyle = '#fff6c2';
+            for (let k = 0; k < 6; k++) {
+                const a = (Math.PI * 2 / 6) * k + p.rot;
+                fxCtx.beginPath();
+                fxCtx.moveTo(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35);
+                fxCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                fxCtx.stroke();
+            }
+            fxCtx.strokeStyle = 'rgba(255, 214, 170, 0.9)';
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+            fxCtx.stroke();
         } else {
             const r = p.size * 0.9;
             fxCtx.fillStyle = '#fff3b0';
@@ -2543,12 +2834,15 @@ window.addEventListener('resize', handleResize);
 let uiHideTimer = null;
 const controlDock = document.getElementById('control-dock');
 const interactionHint = document.getElementById('interaction-hint');
+const foodTray = document.getElementById('food-tray');
 
 function showUI() {
     controlDock.classList.remove('hidden-ui');
+    foodTray.classList.remove('hidden-ui');
     clearTimeout(uiHideTimer);
     uiHideTimer = setTimeout(() => {
         controlDock.classList.add('hidden-ui');
+        foodTray.classList.add('hidden-ui');
     }, 3200);
 }
 
@@ -2572,6 +2866,7 @@ window.addEventListener('keydown', (e) => {
         loadErpinSkin(parseInt(key, 10) - 1, true);
     } else if (key === 'h') {
         controlDock.classList.toggle('hidden-ui');
+        foodTray.classList.toggle('hidden-ui');
         interactionHint.classList.toggle('hidden-ui');
     } else if (key === 'm') {
         setVoiceLang(state.voiceLang === 'off' ? 'kor' : 'off');
