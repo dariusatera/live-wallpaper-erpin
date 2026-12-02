@@ -29,3 +29,6 @@ npm-debug.log*
 
 # Freebuff Desktop metadata
 .freebuff/project-id
+
+# Agent skill dipisahkan dari repo wallpaper (tetap ada di disk)
+.agents/
