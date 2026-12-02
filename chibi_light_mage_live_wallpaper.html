@@ -780,10 +780,11 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        // Aset Erpin tidak punya dialog "kaget" yang khusus, jadi reaksi kaget
-        // dirangkai: pekik kaget sintetis (playStartleYelp) + baris panik
-        // "큰일이야!" (Affinity1_2). Touch1/2 dibuang dari sini karena isinya
-        // soal ditarik & dicubit, Spawn2 tawa sombong, Spawn1 pengumuman panggung.
+        // Aset Erpin tidak punya dialog "kaget" khusus, jadi reaksi kaget dirangkai
+        // dari dua suara aslinya: yelp kaget "아!" (potongan DutchRubEnd1, lihat
+        // playStartleYelp) lalu baris panik "큰일이야!" (Affinity1_2).
+        // Touch1/2 dibuang dari sini karena isinya soal ditarik & dicubit,
+        // Spawn2 tawa sombong, Spawn1 pengumuman panggung.
         voice: ['Affinity1_2'],
         sfx: 'startle'
     },
@@ -968,9 +969,10 @@ function playImpactThud() {
     } catch (e) {}
 }
 
-// Pekik kaget memakai suara Erpin sendiri: potongan 0,43 detik pertama dialog
-// "뭐야?⋯" (Touch2) yang sudah dipotong ke Voice_Erpin_Startle.ogg per bahasa.
-// Jadi timbre-nya persis suara Erpin, bukan nada sintetis.
+// Pekik kaget: potongan suara Erpin sendiri (0,34 s KR / 0,72 s JP) dari seruan
+// "아! 야!" di DutchRubEnd1 — yelp kaget paling tajam yang ada di aset.
+// Sudah dinormalisasi ke sekitar -12 dB RMS dan diberi fade pendek.
+// Sengaja TIDAK dicampur nada sintetis: yang berbunyi hanya suara Erpin.
 let startleAudio = null;
 function playStartleYelp() {
     if (state.voiceLang === 'off') return;
@@ -982,61 +984,10 @@ function playStartleYelp() {
         const folder = state.voiceLang === 'jpn' ? 'jp' : 'kr';
         const audio = new Audio(`${VOICE_BASE_DIR}/${folder}/Voice_Erpin_Startle.ogg`);
         audio.volume = state.voiceVolume;
+        audio.preload = 'auto';
         startleAudio = audio;
         const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => playStartleSynth());
-        }
-    } catch (e) {
-        playStartleSynth();
-    }
-}
-
-// Cadangan kalau file potongan suara tidak ada: pekik kaget sintetis.
-function playStartleSynth() {
-    const audioCtx = getSfxContext();
-    if (!audioCtx) return;
-    try {
-        const now = audioCtx.currentTime;
-
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.07);
-        osc.frequency.exponentialRampToValueAtTime(740, now + 0.22);
-
-        filter.type = 'bandpass';
-        filter.frequency.value = 1500;
-        filter.Q.value = 1.1;
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.17 * state.voiceVolume, now + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
-
-        osc.connect(filter).connect(gain).connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.28);
-
-        // Desis napas pendek setelah pekik.
-        const dur = 0.12;
-        const frames = Math.ceil(audioCtx.sampleRate * dur);
-        const buffer = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < frames; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 3);
-        }
-        const noise = audioCtx.createBufferSource();
-        const noiseGain = audioCtx.createGain();
-        const noiseFilter = audioCtx.createBiquadFilter();
-        noiseFilter.type = 'highpass';
-        noiseFilter.frequency.value = 900;
-        noiseGain.gain.value = 0.07 * state.voiceVolume;
-        noise.buffer = buffer;
-        noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
-        noise.start(now + 0.05);
+        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
     } catch (e) {}
 }
 
