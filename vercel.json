@@ -15,16 +15,16 @@
       ]
     },
     {
-      "source": "/assets/voice/(.*)\\.ogg",
+      "source": "/erpin/assets/voice/(.*)\\.ogg",
       "headers": [
         { "key": "Content-Type", "value": "audio/ogg" },
         { "key": "Accept-Ranges", "value": "bytes" }
       ]
     },
     {
-      "source": "/(erpin/assets|erpin/bundles|assets/voice)/(.*)",
+      "source": "/(erpin/assets|erpin/bundles)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=900" }
       ]
     },
     {

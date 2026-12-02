@@ -619,7 +619,7 @@ let lastVoiceKeyByAnim = {};
 let lastVoicePlayTime = 0;
 
 // Lokasi folder voice relatif terhadap halaman ini (juga dipakai saat di-deploy ke Vercel).
-const VOICE_BASE_DIR = 'assets/voice';
+const VOICE_BASE_DIR = 'erpin/assets/voice';
 
 function resolveVoicePath(baseKey, lang, skinIdx) {
     const folder = `${VOICE_BASE_DIR}/${lang === 'jpn' ? 'jp' : 'kr'}`;
