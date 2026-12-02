@@ -1,0 +1,17 @@
+=== erpin voice audit ===
+Config: wallpaper.config.json
+Voice root: C:\TUGAS dan Materi\Uji-Coba\live-wallpaper-erpin-v2\erpin\assets\voice
+Prefixes: Voice_Erpin
+
+## Disk inventory
+kor [kr]: 77 files
+jpn [jp]: 77 files
+
+## Language parity
+kor == jpn: yes
+
+## Code references
+(skipped: --assets-only)
+
+## Files on disk but never referenced in code (spare)
+Affinity1_1, Affinity1_2, Affinity1_3, Affinity2, Affinity3, Affinity4, Affinity5, Affinity6, Affinity7, AsideGet, AsideUpgrade, Board, Board_Skin1, Board_Skin2, Board_Skin3, DeckSetting1, DeckSetting2, Defeat1, Defeat2, Die1, Die2, DutchRubEnd1, DutchRubEnd2, DutchRubEnd2_Skin1, DutchRubEnd2_Skin2, DutchRubEnd2_Skin3, Equipment, Equipment_Skin1, Equipment_Skin2, Equipment_Skin3, HeroSkill, HeroSkill_Skin1, HeroSkill_Skin2, HeroSkill_Skin3, HeroUpgrade, HeroUpgrade_Skin1, HeroUpgrade_Skin2, HeroUpgrade_Skin3, LevelUp, LevelUp_Skin1, LevelUp_Skin2, LevelUp_Skin3, Spawn1, Spawn2, Stage, Startle1, Startle2, Startle3, Startle4, Touch1, Touch1_1, Touch1_1_Skin1, Touch1_1_Skin2, Touch1_1_Skin3, Touch1_2, Touch1_2_Skin1, Touch1_2_Skin2, Touch1_2_Skin3, Touch1_Skin1, Touch1_Skin2, Touch1_Skin3, Touch2, Touch2_1, Touch2_1_Skin1, Touch2_1_Skin2, Touch2_1_Skin3, Touch2_2, Touch2_2_Skin1, Touch2_2_Skin2, Touch2_2_Skin3, Touch2_Skin1, Touch2_Skin2, Touch2_Skin3, Trickcal1, Trickcal2, Victory1, Victory2

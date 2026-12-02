@@ -1,0 +1,2676 @@
+{
+  "character": "erpin",
+  "spineVersion": "4.1.08",
+  "skins": {
+    "Base": {
+      "index": 0,
+      "file": "erpin/assets/Erpin.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 3.2
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4.27
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 2.4
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    },
+    "Skin 1": {
+      "index": 1,
+      "file": "erpin/assets/ErpinSkin1.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 4
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4.27
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 0.8
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 2.4
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    },
+    "Skin 2": {
+      "index": 2,
+      "file": "erpin/assets/ErpinSkin2.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 4.8
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4.27
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 0.8
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 4.27
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    },
+    "Skin 3": {
+      "index": 3,
+      "file": "erpin/assets/ErpinSkin3.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 4.27
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 0.8
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 4.27
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    },
+    "Skin 4": {
+      "index": 4,
+      "file": "erpin/assets/ErpinSkin4.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 4
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4.27
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 2.4
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    },
+    "Skin 5": {
+      "index": 5,
+      "file": "erpin/assets/ErpinSkin5.skel",
+      "animationCount": 105,
+      "animations": [
+        {
+          "name": "Angry_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_9",
+          "duration": 0.4
+        },
+        {
+          "name": "Angry_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_11",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_13",
+          "duration": 1.07
+        },
+        {
+          "name": "Angry_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Angry_16",
+          "duration": 1.07
+        },
+        {
+          "name": "Bbang_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Blank_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Blank_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Close_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Eat_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Eat_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_7",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_8",
+          "duration": 0.27
+        },
+        {
+          "name": "Eat_9",
+          "duration": 0.33
+        },
+        {
+          "name": "Eat_10",
+          "duration": 1.33
+        },
+        {
+          "name": "Eat_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_6",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Happy_8",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_9",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_10",
+          "duration": 0.2
+        },
+        {
+          "name": "Happy_11",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_12",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_13",
+          "duration": 0.33
+        },
+        {
+          "name": "Happy_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_16",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_17",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_18",
+          "duration": 1.33
+        },
+        {
+          "name": "Happy_19",
+          "duration": 1.33
+        },
+        {
+          "name": "Hungry_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Hungry_3",
+          "duration": 0.53
+        },
+        {
+          "name": "Idle_1",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_2",
+          "duration": 2.67
+        },
+        {
+          "name": "Idle_3",
+          "duration": 2.67
+        },
+        {
+          "name": "Notmyfault_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Notmyfault_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Notmyfault_3",
+          "duration": 1.6
+        },
+        {
+          "name": "Notmyfault_4",
+          "duration": 1.33
+        },
+        {
+          "name": "Ottokhaji _1",
+          "duration": 0.8
+        },
+        {
+          "name": "Pat_End",
+          "duration": 4
+        },
+        {
+          "name": "Pat_Idle",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Present_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_1",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_2",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_4",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_5",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_7",
+          "duration": 0.4
+        },
+        {
+          "name": "Sad_8",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_9",
+          "duration": 0.53
+        },
+        {
+          "name": "Sad_10",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_11",
+          "duration": 4.67
+        },
+        {
+          "name": "Sad_12",
+          "duration": 1.07
+        },
+        {
+          "name": "Sad_13",
+          "duration": 0.67
+        },
+        {
+          "name": "Sad_14",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_15",
+          "duration": 1.33
+        },
+        {
+          "name": "Sad_16",
+          "duration": 1.6
+        },
+        {
+          "name": "Sad_17",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Shy_2",
+          "duration": 1.6
+        },
+        {
+          "name": "Smash_End_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Smash_End_2",
+          "duration": 4.27
+        },
+        {
+          "name": "Surprise_1",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_2",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_3",
+          "duration": 1.33
+        },
+        {
+          "name": "Surprise_4",
+          "duration": 0.53
+        },
+        {
+          "name": "Surprise_5",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_6",
+          "duration": 1.07
+        },
+        {
+          "name": "Surprise_7",
+          "duration": 1.07
+        },
+        {
+          "name": "Tickle_End",
+          "duration": 4
+        },
+        {
+          "name": "Tickle_Idle_1",
+          "duration": 0.8
+        },
+        {
+          "name": "Tickle_Idle_2",
+          "duration": 0.27
+        },
+        {
+          "name": "Touch_End",
+          "duration": 3.2
+        },
+        {
+          "name": "Touch_Idle",
+          "duration": 0.53
+        }
+      ]
+    }
+  },
+  "union": [
+    "Angry_1",
+    "Angry_10",
+    "Angry_11",
+    "Angry_12",
+    "Angry_13",
+    "Angry_14",
+    "Angry_15",
+    "Angry_16",
+    "Angry_2",
+    "Angry_3",
+    "Angry_4",
+    "Angry_5",
+    "Angry_6",
+    "Angry_7",
+    "Angry_8",
+    "Angry_9",
+    "Bbang_1",
+    "Blank_1",
+    "Blank_2",
+    "Blank_3",
+    "Blank_4",
+    "Blank_5",
+    "Blank_6",
+    "Blank_7",
+    "Blank_8",
+    "Close_1",
+    "Eat_1",
+    "Eat_10",
+    "Eat_11",
+    "Eat_2",
+    "Eat_3",
+    "Eat_4",
+    "Eat_5",
+    "Eat_6",
+    "Eat_7",
+    "Eat_8",
+    "Eat_9",
+    "Happy_1",
+    "Happy_10",
+    "Happy_11",
+    "Happy_12",
+    "Happy_13",
+    "Happy_14",
+    "Happy_15",
+    "Happy_16",
+    "Happy_17",
+    "Happy_18",
+    "Happy_19",
+    "Happy_2",
+    "Happy_3",
+    "Happy_4",
+    "Happy_5",
+    "Happy_6",
+    "Happy_7",
+    "Happy_8",
+    "Happy_9",
+    "Hungry_1",
+    "Hungry_2",
+    "Hungry_3",
+    "Idle_1",
+    "Idle_2",
+    "Idle_3",
+    "Notmyfault_1",
+    "Notmyfault_2",
+    "Notmyfault_3",
+    "Notmyfault_4",
+    "Ottokhaji _1",
+    "Pat_End",
+    "Pat_Idle",
+    "Present_1",
+    "Present_2",
+    "Present_3",
+    "Sad_1",
+    "Sad_10",
+    "Sad_11",
+    "Sad_12",
+    "Sad_13",
+    "Sad_14",
+    "Sad_15",
+    "Sad_16",
+    "Sad_17",
+    "Sad_2",
+    "Sad_3",
+    "Sad_4",
+    "Sad_5",
+    "Sad_6",
+    "Sad_7",
+    "Sad_8",
+    "Sad_9",
+    "Shy_1",
+    "Shy_2",
+    "Smash_End_1",
+    "Smash_End_2",
+    "Surprise_1",
+    "Surprise_2",
+    "Surprise_3",
+    "Surprise_4",
+    "Surprise_5",
+    "Surprise_6",
+    "Surprise_7",
+    "Tickle_End",
+    "Tickle_Idle_1",
+    "Tickle_Idle_2",
+    "Touch_End",
+    "Touch_Idle"
+  ],
+  "onlyIn": {}
+}

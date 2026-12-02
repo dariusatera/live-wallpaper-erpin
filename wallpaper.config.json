@@ -1,0 +1,41 @@
+{
+  "character": {
+    "id": "erpin",
+    "label": "Erpin — Trickcal: Chibi Go",
+    "html": "chibi_light_mage_live_wallpaper.html",
+    "spinePlayer": "erpin/spine-player.js",
+    "spineVersion": "4.1.08",
+    "voicePrefixes": ["Voice_Erpin"]
+  },
+  "skins": [
+    { "label": "Base",   "skel": "erpin/assets/Erpin.skel",      "atlas": "erpin/assets/Erpin.atlas",      "pma": false },
+    { "label": "Skin 1", "skel": "erpin/assets/ErpinSkin1.skel", "atlas": "erpin/assets/ErpinSkin1.atlas", "pma": false },
+    { "label": "Skin 2", "skel": "erpin/assets/ErpinSkin2.skel", "atlas": "erpin/assets/ErpinSkin2.atlas", "pma": false },
+    { "label": "Skin 3", "skel": "erpin/assets/ErpinSkin3.skel", "atlas": "erpin/assets/ErpinSkin3.atlas", "pma": false },
+    { "label": "Skin 4", "skel": "erpin/assets/ErpinSkin4.skel", "atlas": "erpin/assets/ErpinSkin4.atlas", "pma": false },
+    { "label": "Skin 5", "skel": "erpin/assets/ErpinSkin5.skel", "atlas": "erpin/assets/ErpinSkin5.atlas", "pma": true }
+  ],
+  "voice": {
+    "dir": "erpin/assets/voice",
+    "prefixes": ["Voice_Erpin"],
+    "extensions": [".ogg"],
+    "languages": {
+      "kor": { "folder": "kr" },
+      "jpn": { "folder": "jp" }
+    },
+    "sfx": { "folder": null, "extensions": [] },
+    "index": null
+  },
+  "docs": {
+    "animations": "docs/erpin-animations.json",
+    "auditReport": "docs/erpin-asset-audit-report.md",
+    "voiceAudit": "docs/erpin-voice-audit.txt",
+    "rigReference": "docs/erpin-rig-and-voice.md",
+    "reactionMapping": "docs/erpin-reaction-mapping.md",
+    "decisionLog": "docs/erpin-decision-log.md"
+  },
+  "bundles": {
+    "outDir": "erpin/bundles",
+    "globalVar": "ERPIN_BUNDLES"
+  }
+}
