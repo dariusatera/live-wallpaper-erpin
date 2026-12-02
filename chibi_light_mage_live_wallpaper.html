@@ -710,7 +710,7 @@ const pinchState = {
  *   Perut  -> Lapar    : Hungry_1..3  (lanjut ambil tombol Makan)
  *   Sekitar badan -> Kaget : Surprise_1..7
  *   Kaki   -> Kesal    : Angry_1..16 + Notmyfault_1..4
- *   Tombol -> Makan / Roti / Hadiah / Tegur / Hantam : Eat / Bbang / Present / Sad / Smash_End
+ *   Tombol -> Makan / Roti / Hadiah / Tegur / Hantam : Eat / Eat_8 (gigit roti) / Present / Sad / Smash_End
  */
 function animFamily(prefix, from, to) {
     const list = [];
@@ -754,13 +754,18 @@ const REACTION_FAMILIES = {
     },
     makan: {
         label: 'Diberi makan', icon: '🍰', fx: 'heart', burst: 6,
-        names: animFamily('Eat_', 1, 11),
+        // Eat_8 khusus roti (memunculkan prop roti), jadi tidak dipakai di sini.
+        names: animFamily('Eat_', 1, 11).filter(n => n !== 'Eat_8'),
         voice: ['Affinity6', 'Affinity7', 'Equipment']
     },
     roti: {
         label: 'Diberi roti', icon: '🥖', fx: 'sparkle', burst: 5,
-        names: ['Bbang_1'],
-        voice: ['HeroSkill', 'AsideUpgrade', 'Trickcal1']
+        // Eat_8 = animasi menggigit roti: prop "Bbang" masuk ke tangannya di frame 0.
+        // Bbang_1 bukan makan roti (itu pose sihir), jadi tidak dipakai di sini.
+        names: ['Eat_8'],
+        loop: true,
+        holdMs: 2800,
+        voice: ['Affinity6', 'Affinity7', 'Equipment']
     },
     hadiah: {
         label: 'Diberi hadiah', icon: '🎁', fx: 'heart', burst: 6,
@@ -805,11 +810,12 @@ function triggerReaction(familyKey, clientX, clientY) {
 
     interruptIdleDirector();
     clearTimeout(reactionTimer);
-    playAnimSafe([animName], false, 0.12);
+    clearFoodProp();
+    playAnimSafe([animName], family.loop === true, 0.12);
     playErpinVoiceFromPool(familyKey, family.voice, { force: true });
 
     const anim = player && player.skeleton ? player.skeleton.data.findAnimation(animName) : null;
-    scheduleReturnToIdle(anim ? Math.max(1200, anim.duration * 1000) : 2000);
+    scheduleReturnToIdle(family.holdMs || (anim ? Math.max(1200, anim.duration * 1000) : 2000));
 
     let fxX = clientX;
     let fxY = clientY;
@@ -823,6 +829,16 @@ function triggerReaction(familyKey, clientX, clientY) {
     if (family.sfx === 'growl') playHungryGrowl();
     showToast(`${family.icon} ${family.label} · ${animName}`);
     return animName;
+}
+
+// Prop makanan (roti) hanya boleh menempel selama reaksinya berjalan.
+// Slot "Yanggaeng" dipakai animasi Eat_8 untuk menaruh gambar roti.
+function clearFoodProp() {
+    if (!player || !player.skeleton) return;
+    const slot = player.skeleton.findSlot('Yanggaeng');
+    if (!slot) return;
+    const att = slot.getAttachment();
+    if (att && att.name === 'Bbang') slot.setAttachment(null);
 }
 
 /**
@@ -1652,6 +1668,7 @@ function playAnimSafe(candidates, loop = false, mix = 0.12) {
 function playIdle() {
     clearTimeout(reactionTimer);
     if (!player || !player.skeleton) return;
+    clearFoodProp();
 
     // Pose dasar yang tenang; direktur akan bergantian memutar Idle_2 / Idle_3
     // hanya pada saat suara idle yang cocok benar-benar mulai berbunyi.
