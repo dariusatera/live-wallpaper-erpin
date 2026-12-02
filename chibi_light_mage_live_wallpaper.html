@@ -780,15 +780,12 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        // Aset Erpin tidak punya satu pun dialog "kaget": 73 barisnya semuanya
-        // afinitas, seremoni, atau reaksi cubit/tarik. Baris yang mirip pun salah
-        // rasa — Touch1/2 soal ditarik & dicubit, Spawn2 tawa sombong, Spawn1
-        // pengumuman panggung. Jadi reaksi kaget memakai pekik kaget sintetis
-        // (playStartleYelp) dengan balon pendek, tanpa meminjam dialog lain.
-        voice: [],
-        sfx: 'startle',
-        subtitle: 'Hah—?!',
-        subtitleMs: 1500
+        // Aset Erpin tidak punya dialog "kaget" yang khusus, jadi reaksi kaget
+        // dirangkai: pekik kaget sintetis (playStartleYelp) + baris panik
+        // "큰일이야!" (Affinity1_2). Touch1/2 dibuang dari sini karena isinya
+        // soal ditarik & dicubit, Spawn2 tawa sombong, Spawn1 pengumuman panggung.
+        voice: ['Affinity1_2'],
+        sfx: 'startle'
     },
     kesal: {
         label: 'Kesal', icon: '💢', fx: 'sweat', burst: 5,
@@ -1224,8 +1221,8 @@ const ANIM_VOICE_MAP = {
     // Animasi reaksi klik / tap
     Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
-    // Animasi kaget tidak punya dialog yang cocok di aset; suaranya dibuat di playStartleYelp.
-    Surprise_1: [],
+    // Animasi kaget: baris panik Erpin (pekik sintetis ditambahkan di keluarganya).
+    Surprise_1: ['Affinity1_2'],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
     Eat_1: ['Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
