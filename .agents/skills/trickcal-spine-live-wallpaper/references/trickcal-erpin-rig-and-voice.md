@@ -1,6 +1,6 @@
 # Trickcal Erpin Rig, Mesh, Skin & Voice Reference
 
-Reference values calibrated for `chibi_light_mage_live_wallpaper.html` using Spine 4.1.08 assets in `erpin/` and voices in `kor/` and `jpn/`.
+Reference values calibrated for `chibi_light_mage_live_wallpaper.html` using Spine 4.1.08 assets in `erpin/` and voices in `assets/voice/kr/` and `assets/voice/jp/`.
 
 ## Viewport & Foot Grounding Calibration
 

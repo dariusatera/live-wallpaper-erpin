@@ -613,14 +613,40 @@ const ANIM_VOICE_MAP = {
 };
 
 let currentVoiceAudio = null;
+let currentVoiceSource = null; // 'anim' (dipicu interaksi) | 'idle' (direktur idle) | null
+let lastAnimatedVoiceEndedAt = 0;
 let lastVoiceKeyByAnim = {};
 let lastVoicePlayTime = 0;
 
+// Lokasi folder voice relatif terhadap halaman ini (juga dipakai saat di-deploy ke Vercel).
+const VOICE_BASE_DIR = 'assets/voice';
+
 function resolveVoicePath(baseKey, lang, skinIdx) {
-    const folder = lang === 'jpn' ? 'jpn' : 'kor';
+    const folder = `${VOICE_BASE_DIR}/${lang === 'jpn' ? 'jp' : 'kr'}`;
     const hasSkinVariant = skinIdx >= 1 && skinIdx <= 3 && SKIN_VOICED_BASES.has(baseKey);
     const suffix = hasSkinVariant ? `_Skin${skinIdx}` : '';
     return `${folder}/Voice_Erpin_${baseKey}${suffix}.ogg`;
+}
+
+// Satu pintu untuk memasang voice aktif + membersihkannya saat selesai/error.
+function trackErpinVoice(audio, source) {
+    currentVoiceAudio = audio;
+    currentVoiceSource = source;
+    const release = () => {
+        if (currentVoiceAudio === audio) {
+            currentVoiceAudio = null;
+            currentVoiceSource = null;
+            if (source === 'anim') lastAnimatedVoiceEndedAt = performance.now();
+        }
+    };
+    audio.addEventListener('ended', release, { once: true });
+    audio.addEventListener('error', release, { once: true });
+}
+
+function isVoiceActive(source) {
+    const audio = currentVoiceAudio;
+    if (!audio || audio.paused || audio.ended) return false;
+    return source === undefined || currentVoiceSource === source;
 }
 
 function stopErpinVoice() {
@@ -631,6 +657,7 @@ function stopErpinVoice() {
         } catch (e) {}
         currentVoiceAudio = null;
     }
+    currentVoiceSource = null;
 }
 
 function playErpinVoiceForAnim(animName, options = {}) {
@@ -655,17 +682,19 @@ function playErpinVoiceForAnim(animName, options = {}) {
     try {
         const audio = new Audio(url);
         audio.volume = state.voiceVolume;
-        currentVoiceAudio = audio;
+        trackErpinVoice(audio, 'anim');
         lastVoicePlayTime = now;
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
+                // Jangan timpa voice lain yang mungkin sudah mulai (mis. idle) 
+                if (currentVoiceAudio !== audio) return;
                 // Fallback ke base voice jika varian skin tidak ada, atau tunggu gestur user
                 const fallbackUrl = resolveVoicePath(chosen, state.voiceLang, 0);
                 if (fallbackUrl !== url) {
                     const fb = new Audio(fallbackUrl);
                     fb.volume = state.voiceVolume;
-                    currentVoiceAudio = fb;
+                    trackErpinVoice(fb, 'anim');
                     fb.play().catch(() => {});
                 }
             });
@@ -675,6 +704,322 @@ function playErpinVoiceForAnim(animName, options = {}) {
         return null;
     }
 }
+
+/**
+ * ============================================================================
+ * IDLE DIRECTOR — ANIMASI IDLE OTOMATIS YANG TERSINKRON DENGAN SUARA ERPIN
+ * ============================================================================
+ * Sumber naskah resmi (wiki Trickcal, halaman Erpin):
+ *   Affinity1_1  "이번엔 우리 어디로 모험을 가볼까?"
+ *                "Kali ini kita mau bertualang ke mana?"
+ *   Affinity1_3  "이래봬도 난 여왕이라고!"
+ *                "Walau kelihatanku begini, aku ini seorang ratu!"
+ *
+ * Keduanya adalah baris afinitas Lv.1 yang pendek (Affinity1_1: KR 2.21 s / JP
+ * 2.11 s; Affinity1_3: KR 1.81 s / JP 2.13 s) sehingga pas di dalam satu loop
+ * Idle (2.667 s). Baris tengah Affinity1_2 sengaja tidak dipakai karena terlalu
+ * panjang (KR 5.13 s / JP 7.83 s) dan akan terpotong oleh loop idle.
+ * Pasangan animasi + suara dibuat bergantian secara deterministik:
+ *   Idle_2 <-> Affinity1_1   (Erpin mencari tujuan petualangan)
+ *   Idle_3 <-> Affinity1_3   (Erpin menyombongkan diri sebagai ratu)
+ * Idle_1 tetap menjadi pose dasar yang diamankan saat tidak ada dialog.
+ */
+const IDLE_SHOWCASES = [
+    { anim: 'Idle_2', voiceKey: 'Affinity1_1' },
+    { anim: 'Idle_3', voiceKey: 'Affinity1_3' }
+];
+
+const IDLE_TIMING = {
+    firstLineMs: 6000,       // jeda tenang setelah masuk mode idle
+    restMs: 12000,          // jeda tenang setelah satu baris selesai
+    voiceWaitMs: 450,       // cek ulang saat suara interaksi masih berbunyi
+    postVoiceMs: 900,       // jeda minimum setelah suara interaksi/interaksi UI
+    gestureRetryMs: 1400,   // coba lagi setelah gestur user pertama
+    visibilityRetryMs: 1200
+};
+
+const idleDirector = {
+    active: false,          // true selama Erpin berada di pose idle
+    token: 0,               // pembatal generasi timer/audio yang sudah usang
+    timer: null,
+    rotationIndex: 0,
+    showcaseAnim: null,
+    showcaseVoiceKey: null,
+    audioBlocked: false,    // autoplay ditolak browser
+    unavailableKeys: new Set()
+};
+
+let idleAudioUnlockBound = false;
+
+function clearIdleTimer() {
+    if (idleDirector.timer !== null) {
+        clearTimeout(idleDirector.timer);
+        idleDirector.timer = null;
+    }
+}
+
+function setIdleTimer(fn, delay) {
+    clearIdleTimer();
+    idleDirector.timer = setTimeout(() => {
+        idleDirector.timer = null;
+        fn();
+    }, delay);
+}
+
+function idleBaseAnim() {
+    for (const name of ['Idle_1', 'Idle_2', 'Idle_3']) {
+        if (availableAnims[name]) return name;
+    }
+    return null;
+}
+
+function setIdlePose(name, mix = 0.25) {
+    if (!player || !name || !availableAnims[name]) return false;
+    const entry = player.setAnimation(name, true);
+    if (entry) entry.mixDuration = mix;
+    player.play();
+    return true;
+}
+
+function stopIdleVoice() {
+    if (currentVoiceSource === 'idle') stopErpinVoice();
+}
+
+// Dipanggil setiap kali user mulai berinteraksi / skin diganti.
+function interruptIdleDirector() {
+    clearTimeout(reactionTimer);
+    clearIdleTimer();
+    idleDirector.active = false;
+    idleDirector.token++;
+    idleDirector.showcaseAnim = null;
+    idleDirector.showcaseVoiceKey = null;
+    stopIdleVoice();
+}
+
+// Coba lagi setelah gestur user pertama membuka izin autoplay.
+function bindIdleAudioUnlock() {
+    if (idleAudioUnlockBound) return;
+    idleAudioUnlockBound = true;
+
+    const onGesture = () => {
+        idleAudioUnlockBound = false;
+        window.removeEventListener('pointerdown', onGesture, true);
+        window.removeEventListener('keydown', onGesture, true);
+        window.removeEventListener('touchstart', onGesture, true);
+        if (!idleDirector.active || state.voiceLang === 'off' || document.hidden) return;
+        if (pinchState.active || isVoiceActive('anim')) return;
+        idleDirector.audioBlocked = false;
+        scheduleIdleShowcase(IDLE_TIMING.gestureRetryMs, idleDirector.token);
+    };
+
+    window.addEventListener('pointerdown', onGesture, true);
+    window.addEventListener('keydown', onGesture, true);
+    window.addEventListener('touchstart', onGesture, true);
+}
+
+function pickIdleShowcase() {
+    for (let i = 0; i < IDLE_SHOWCASES.length; i++) {
+        const idx = (idleDirector.rotationIndex + i) % IDLE_SHOWCASES.length;
+        const item = IDLE_SHOWCASES[idx];
+        if (availableAnims[item.anim] && !idleDirector.unavailableKeys.has(item.voiceKey)) {
+            return item;
+        }
+    }
+    return null;
+}
+
+function finishIdleShowcase(token, audio) {
+    if (!idleDirector.active || token !== idleDirector.token) return;
+
+    // Baris suara bisa sedikit lebih panjang dari satu loop idle: tunggu dulu
+    // agar pose dasar tidak "memotong" kalimat terakhir.
+    if (audio && currentVoiceAudio === audio && !audio.paused && !audio.ended) {
+        setIdleTimer(() => finishIdleShowcase(token, audio), 200);
+        return;
+    }
+
+    idleDirector.showcaseAnim = null;
+    idleDirector.showcaseVoiceKey = null;
+    setIdlePose(idleBaseAnim(), 0.3);
+    scheduleIdleShowcase(IDLE_TIMING.restMs, token);
+}
+
+function activateIdleShowcase(showcase, token, audio) {
+    if (!idleDirector.active || token !== idleDirector.token) return;
+    if (state.voiceLang === 'off' || document.hidden || pinchState.active) return;
+    if (currentVoiceAudio !== audio || audio.paused || audio.ended) return;
+
+    idleDirector.showcaseAnim = showcase.anim;
+    idleDirector.showcaseVoiceKey = showcase.voiceKey;
+
+    const anim = player && player.skeleton ? player.skeleton.data.findAnimation(showcase.anim) : null;
+    const holdMs = anim ? Math.max(anim.duration * 1000, 1600) : 2667;
+
+    // Mulai dari frame 0 tepat saat suara mulai berbunyi.
+    if (!setIdlePose(showcase.anim, 0.25)) {
+        try { audio.pause(); } catch (e) {}
+        if (currentVoiceAudio === audio) {
+            currentVoiceAudio = null;
+            currentVoiceSource = null;
+        }
+        idleDirector.showcaseAnim = null;
+        idleDirector.showcaseVoiceKey = null;
+        scheduleIdleShowcase(IDLE_TIMING.restMs, token);
+        return;
+    }
+
+    // Baru dianggap terpakai setelah pose & suara benar-benar berjalan,
+    // sehingga percobaan yang ditolak autoplay tidak melompati urutan.
+    const showcaseIndex = IDLE_SHOWCASES.indexOf(showcase);
+    if (showcaseIndex >= 0) {
+        idleDirector.rotationIndex = (showcaseIndex + 1) % IDLE_SHOWCASES.length;
+    }
+
+    setIdleTimer(() => finishIdleShowcase(token, audio), holdMs);
+}
+
+function startIdleShowcase(showcase, token) {
+    if (!idleDirector.active || token !== idleDirector.token) return;
+    if (state.voiceLang === 'off' || document.hidden) return;
+
+    const url = resolveVoicePath(showcase.voiceKey, state.voiceLang, state.skinIndex);
+    let audio;
+    try {
+        audio = new Audio(url);
+        audio.volume = state.voiceVolume;
+        audio.preload = 'auto';
+    } catch (e) {
+        idleDirector.unavailableKeys.add(showcase.voiceKey);
+        scheduleIdleShowcase(IDLE_TIMING.restMs, token);
+        return;
+    }
+
+    trackErpinVoice(audio, 'idle');
+
+    const markUnavailable = () => {
+        idleDirector.unavailableKeys.add(showcase.voiceKey);
+        if (currentVoiceAudio === audio) {
+            currentVoiceAudio = null;
+            currentVoiceSource = null;
+        }
+        if (idleDirector.active && token === idleDirector.token) {
+            idleDirector.showcaseAnim = null;
+            idleDirector.showcaseVoiceKey = null;
+            setIdlePose(idleBaseAnim(), 0.3);
+            scheduleIdleShowcase(IDLE_TIMING.restMs, token);
+        }
+    };
+    audio.addEventListener('error', markUnavailable, { once: true });
+
+    const playPromise = audio.play();
+    if (!playPromise || typeof playPromise.then !== 'function') {
+        activateIdleShowcase(showcase, token, audio);
+        return;
+    }
+
+    playPromise.then(() => {
+        if (!idleDirector.active || token !== idleDirector.token ||
+            state.voiceLang === 'off' || document.hidden || pinchState.active ||
+            currentVoiceAudio !== audio || audio.paused || audio.ended) {
+            try { audio.pause(); } catch (e) {}
+            if (currentVoiceAudio === audio) {
+                currentVoiceAudio = null;
+                currentVoiceSource = null;
+            }
+            return;
+        }
+        activateIdleShowcase(showcase, token, audio);
+    }).catch(() => {
+        if (currentVoiceAudio === audio) {
+            currentVoiceAudio = null;
+            currentVoiceSource = null;
+        }
+        if (audio.error) {
+            markUnavailable();
+            return;
+        }
+        // Autoplay ditolak: jangan berisik, coba lagi setelah gestur pertama.
+        idleDirector.audioBlocked = true;
+        bindIdleAudioUnlock();
+    });
+}
+
+function runIdleShowcase(token) {
+    if (!idleDirector.active || token !== idleDirector.token) return;
+    if (!player || !player.skeleton || state.voiceLang === 'off' || document.hidden) return;
+    if (pinchState.active) return;
+
+    // Jangan pernah menimpa suara interaksi yang sedang diputar.
+    if (isVoiceActive('anim') || isVoiceActive('idle')) {
+        setIdleTimer(() => runIdleShowcase(token), IDLE_TIMING.voiceWaitMs);
+        return;
+    }
+
+    // Beri jeda natural setelah suara interaksi selesai sebelum Erpin bergumam.
+    if (lastAnimatedVoiceEndedAt) {
+        const sinceAnimVoice = performance.now() - lastAnimatedVoiceEndedAt;
+        if (sinceAnimVoice < IDLE_TIMING.postVoiceMs) {
+            setIdleTimer(() => runIdleShowcase(token), IDLE_TIMING.postVoiceMs - sinceAnimVoice);
+            return;
+        }
+    }
+
+    const showcase = pickIdleShowcase();
+    if (!showcase) return;
+    startIdleShowcase(showcase, token);
+}
+
+function scheduleIdleShowcase(delayMs, token) {
+    setIdleTimer(() => runIdleShowcase(token), delayMs);
+}
+
+function startIdleDirector(delayMs = IDLE_TIMING.firstLineMs) {
+    clearIdleTimer();
+    stopIdleVoice();
+    idleDirector.active = true;
+    idleDirector.token++;
+    idleDirector.showcaseAnim = null;
+    idleDirector.showcaseVoiceKey = null;
+
+    if (state.voiceLang === 'off' || document.hidden) return;
+    if (!IDLE_SHOWCASES.some(s => availableAnims[s.anim] && !idleDirector.unavailableKeys.has(s.voiceKey))) return;
+
+    scheduleIdleShowcase(delayMs, idleDirector.token);
+}
+
+function resumeIdleDirectorSoon() {
+    if (!idleDirector.active || state.voiceLang === 'off' || document.hidden) return;
+    scheduleIdleShowcase(IDLE_TIMING.gestureRetryMs, idleDirector.token);
+}
+
+function pauseIdleDirector() {
+    clearIdleTimer();
+    stopIdleVoice();
+    idleDirector.showcaseAnim = null;
+    idleDirector.showcaseVoiceKey = null;
+
+    // Kembali ke pose idle dasar hanya jika tidak ada interaksi/reaksi berjalan.
+    if (idleDirector.active && !pinchState.active && !isVoiceActive('anim')) {
+        setIdlePose(idleBaseAnim(), 0.3);
+    }
+}
+
+let idleWasActiveBeforeHidden = false;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        idleWasActiveBeforeHidden = idleDirector.active;
+        clearIdleTimer();
+        idleDirector.token++;
+        stopIdleVoice();
+        return;
+    }
+    if (idleDirector.active) {
+        scheduleIdleShowcase(IDLE_TIMING.visibilityRetryMs, idleDirector.token);
+    } else if (idleWasActiveBeforeHidden && player && player.skeleton) {
+        playIdle();
+    }
+    idleWasActiveBeforeHidden = false;
+});
 
 // Partikel interaksi lucu (hati, bintang, keringat, riak cubitan)
 let fxParticles = [];
@@ -790,14 +1135,14 @@ function playAnimSafe(candidates, loop = false, mix = 0.12) {
 
 function playIdle() {
     clearTimeout(reactionTimer);
-    if (!player) return;
-    const idleChoices = ['Idle_1', 'Idle_2', 'Idle_3'].filter(n => availableAnims[n]);
-    const pick = idleChoices.length ? idleChoices[0] : (player.skeleton.data.animations[0] || {}).name;
-    if (pick) {
-        const entry = player.setAnimation(pick, true);
-        if (entry) entry.mixDuration = 0.25;
-        player.play();
-    }
+    if (!player || !player.skeleton) return;
+
+    // Pose dasar yang tenang; direktur akan bergantian memutar Idle_2 / Idle_3
+    // hanya pada saat suara idle yang cocok benar-benar mulai berbunyi.
+    const base = idleBaseAnim();
+    if (base) setIdlePose(base, 0.25);
+
+    startIdleDirector();
 }
 
 function scheduleReturnToIdle(delayMs = 2600) {
@@ -810,6 +1155,7 @@ function scheduleReturnToIdle(delayMs = 2600) {
 function triggerTapReaction(clientX, clientY) {
     const valid = TAP_REACTIONS.filter(n => availableAnims[n]);
     if (!valid.length) return;
+    interruptIdleDirector();
     const animName = valid[reactionCounter % valid.length];
     reactionCounter++;
     playAnimSafe([animName], false, 0.12);
@@ -973,6 +1319,9 @@ async function loadErpinSkin(index, playVoice = false) {
     const skin = SKINS[idx];
     const token = ++skinLoadToken;
 
+    // Hentikan dialog idle lama sebelum player dibuang.
+    interruptIdleDirector();
+
     // Reset state cubit/fisika saat ganti skin
     appliedBoneDeltas = [];
     pinchState.active = false;
@@ -1071,6 +1420,7 @@ erpinStage.addEventListener('pointerdown', (e) => {
     if (e.button === 2) return; // Klik kanan untuk ganti skin
     if (!player || !player.skeleton) return;
 
+    interruptIdleDirector();
     erpinStage.setPointerCapture(e.pointerId);
     erpinStage.classList.add('pinching');
 
@@ -2113,11 +2463,15 @@ function setVoiceLang(lang) {
         if (btn) btn.classList.toggle('active', id === lang);
     });
     if (lang === 'off') {
+        pauseIdleDirector();
         stopErpinVoice();
         showToast('Suara Erpin: Mati');
     } else {
+        clearIdleTimer();
+        stopIdleVoice();
         showToast(`Suara Erpin: ${lang === 'kor' ? 'Korea (KR)' : 'Jepang (JP)'}`);
         playErpinVoiceForAnim('Skin_Change', { force: true });
+        resumeIdleDirectorSoon();
     }
 }
 

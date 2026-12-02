@@ -1,2 +1,4 @@
 .agents/
 .freebuff/
+.git/
+*.md
