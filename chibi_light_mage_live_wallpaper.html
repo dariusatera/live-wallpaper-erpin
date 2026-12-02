@@ -809,7 +809,14 @@ const REACTION_FAMILIES = {
         names: ['Sad_11', 'Sad_16'].concat(
             animFamily('Sad_', 1, 17).filter(n => n !== 'Sad_11' && n !== 'Sad_16')
         ),
-        voice: ['Defeat2', 'Die1']
+        // Empat nada berbeda supaya cemberut/protes/merajuk tidak terasa monoton:
+        //   Die2      "우우⋯"                                    rengekan kecil
+        //   Touch1_1  "아프잖아! 나중에 빵이라도 주는거지?"       protes minta roti
+        //   Affinity5 "가끔은 네르 눈치 안보고 막 놀러다니고 싶어." merajuk pengin bebas
+        //   Defeat1   "으~ 살짝만 더 까면 되는 거였는데!"          kesal gagal
+        // Defeat2 ("아무래도 이건 좀 아닌 것 같아!") dan Die1 ("당 떨어져서 그래")
+        // dibuang: itu baris kalah bertarung / gula darah, bukan rasa ditegur.
+        voice: ['Die2', 'Touch1_1', 'Affinity5', 'Defeat1']
     },
     makan: {
         label: 'Diberi makan', icon: '🍰', fx: 'heart', burst: 6,
