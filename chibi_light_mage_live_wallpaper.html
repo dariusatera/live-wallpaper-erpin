@@ -243,6 +243,44 @@
                 linear-gradient(180deg, rgba(20, 14, 30, 0.10) 0%, rgba(20, 14, 30, 0) 18%, rgba(20, 14, 30, 0) 86%, rgba(20, 14, 30, 0.12) 100%);
         }
 
+        /* Bulatan transparan di pojok kanan atas untuk membuka panel */
+        #ui-toggle {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 55;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 235, 210, 0.22);
+            color: rgba(255, 247, 237, 0.78);
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0.5;
+            touch-action: manipulation;
+            transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease;
+        }
+        #ui-toggle:hover,
+        #ui-toggle:focus-visible {
+            opacity: 1;
+            transform: scale(1.06);
+            background: rgba(255, 255, 255, 0.16);
+            outline: none;
+        }
+        #ui-toggle.open {
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
         /* Baki makanan/hadiah yang bisa diseret ke Erpin */
         #food-tray {
             position: fixed;
@@ -349,7 +387,7 @@
     <div id="vignette"></div>
 
     <!-- Panel Kontrol Minimal (Auto-Hide) -->
-    <div id="control-dock" class="glass-pill">
+    <div id="control-dock" class="glass-pill hidden-ui">
         <div class="dock-group">
             <span class="dock-label">✦ Nuansa</span>
             <button onclick="setTheme('twilight')" id="btn-twilight" class="btn-chip active">Senja</button>
@@ -390,7 +428,7 @@
     </div>
 
     <!-- Baki makanan & hadiah: seret ke Erpin -->
-    <div id="food-tray" class="glass-pill">
+    <div id="food-tray" class="glass-pill hidden-ui">
         <span class="dock-label">🍡 Untuk Erpin</span>
         <button class="food-item" data-food="makan" title="Seret ke mulut Erpin">🍰</button>
         <button class="food-item" data-food="roti" title="Seret ke mulut Erpin">🥖</button>
@@ -398,9 +436,12 @@
         <span class="food-hint">seret ke mulutnya — kalau cuma dirayu dia ngiler</span>
     </div>
 
+    <!-- Toggle panel: bulatan transparan di pojok kanan atas -->
+    <button id="ui-toggle" type="button" aria-label="Tampilkan panel kontrol" aria-expanded="false">✦</button>
+
     <!-- Petunjuk interaksi singkat -->
     <div id="interaction-hint" class="glass-pill">
-        🍰 <b>Seret makanan</b> ke mulutnya untuk memberi makan &nbsp;·&nbsp; cuma dirayu = <b>ngiler</b> &nbsp;|&nbsp; 👆 <b>Tepuk jidat</b> = hantam &nbsp;·&nbsp; <b>tepuk paha</b> = tegur &nbsp;·&nbsp; <b>pipi</b> gemas &nbsp;·&nbsp; <b>ubun-ubun</b> dipuji &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
+        🍰 <b>Seret makanan</b> ke mulutnya untuk memberi makan &nbsp;·&nbsp; cuma dirayu = <b>ngiler</b> &nbsp;|&nbsp; 👆 <b>Tepuk jidat</b> = hantam &nbsp;·&nbsp; <b>tepuk paha</b> = tegur &nbsp;·&nbsp; <b>pipi</b> gemas &nbsp;·&nbsp; <b>ubun-ubun</b> dipuji &nbsp;|&nbsp; <b>✦ pojok kanan atas</b> = panel (H)
     </div>
 
     <!-- Kotak pesan notifikasi halus -->
@@ -917,6 +958,7 @@ function endFoodDrag(event) {
     window.removeEventListener('pointercancel', endFoodDrag);
     if (foodDrag.ghost) foodDrag.ghost.remove();
     foodDrag.ghost = null;
+    releaseUI();
 
     const target = getFeedTarget(familyKey);
     const dist = Math.hypot(x - target.x, y - target.y);
@@ -948,6 +990,7 @@ function startFoodDrag(event, familyKey, icon) {
     foodDrag.icon = icon;
     foodDrag.pointerId = event.pointerId;
     foodDrag.overTarget = false;
+    holdUI();
 
     const ghost = document.createElement('div');
     ghost.id = 'food-ghost';
@@ -2835,21 +2878,50 @@ let uiHideTimer = null;
 const controlDock = document.getElementById('control-dock');
 const interactionHint = document.getElementById('interaction-hint');
 const foodTray = document.getElementById('food-tray');
+const uiToggle = document.getElementById('ui-toggle');
+const uiPanels = [controlDock, foodTray];
 
-function showUI() {
-    controlDock.classList.remove('hidden-ui');
-    foodTray.classList.remove('hidden-ui');
+// Panel hanya terbuka lewat bulatan ✦ dan menutup sendiri setelah didiamkan,
+// jadi wallpaper tetap bersih walau kursor terus bergerak.
+const UI_HIDE_MS = 4200;
+let uiVisible = false;
+let uiHoldCount = 0;
+
+function scheduleUIHide() {
     clearTimeout(uiHideTimer);
-    uiHideTimer = setTimeout(() => {
-        controlDock.classList.add('hidden-ui');
-        foodTray.classList.add('hidden-ui');
-    }, 3200);
+    if (uiHoldCount > 0) return;
+    uiHideTimer = setTimeout(() => setUIVisible(false), UI_HIDE_MS);
 }
+
+function setUIVisible(visible) {
+    uiVisible = visible;
+    uiPanels.forEach(panel => panel.classList.toggle('hidden-ui', !visible));
+    uiToggle.classList.toggle('open', visible);
+    uiToggle.setAttribute('aria-expanded', String(visible));
+    uiToggle.setAttribute('aria-label', visible ? 'Sembunyikan panel kontrol' : 'Tampilkan panel kontrol');
+    clearTimeout(uiHideTimer);
+    if (visible) scheduleUIHide();
+}
+
+function holdUI() {
+    uiHoldCount++;
+    clearTimeout(uiHideTimer);
+}
+
+function releaseUI() {
+    uiHoldCount = Math.max(0, uiHoldCount - 1);
+    if (uiVisible) scheduleUIHide();
+}
+
+uiToggle.addEventListener('click', () => setUIVisible(!uiVisible));
+uiPanels.forEach(panel => {
+    panel.addEventListener('pointerenter', holdUI);
+    panel.addEventListener('pointerleave', releaseUI);
+});
 
 window.addEventListener('mousemove', (e) => {
     state.targetMouseX = (e.clientX / width - 0.5) * 2;
     state.targetMouseY = (e.clientY / height - 0.5) * 2;
-    showUI();
 });
 
 window.addEventListener('touchstart', (e) => {
@@ -2857,7 +2929,6 @@ window.addEventListener('touchstart', (e) => {
         state.targetMouseX = (e.touches[0].clientX / width - 0.5) * 2;
         state.targetMouseY = (e.touches[0].clientY / height - 0.5) * 2;
     }
-    showUI();
 }, { passive: true });
 
 window.addEventListener('keydown', (e) => {
@@ -2865,9 +2936,7 @@ window.addEventListener('keydown', (e) => {
     if (key >= '1' && key <= '6') {
         loadErpinSkin(parseInt(key, 10) - 1, true);
     } else if (key === 'h') {
-        controlDock.classList.toggle('hidden-ui');
-        foodTray.classList.toggle('hidden-ui');
-        interactionHint.classList.toggle('hidden-ui');
+        setUIVisible(!uiVisible);
     } else if (key === 'm') {
         setVoiceLang(state.voiceLang === 'off' ? 'kor' : 'off');
     } else if (key === ' ') {
@@ -2949,7 +3018,7 @@ function showToast(text) {
 window.onload = function () {
     handleResize();
     initSceneEntities();
-    showUI();
+    setUIVisible(false);
     setTimeout(() => {
         interactionHint.classList.add('hidden-ui');
     }, 8500);
