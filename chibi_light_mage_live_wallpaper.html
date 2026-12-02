@@ -232,6 +232,30 @@
             transition: opacity 0.3s ease;
         }
 
+        /* Subtitle dialog Erpin (terjemahan Indonesia) */
+        #voice-subtitle {
+            position: fixed;
+            left: 50%;
+            bottom: 96px;
+            z-index: 48;
+            max-width: min(640px, calc(100vw - 40px));
+            padding: 8px 15px;
+            border-radius: 14px;
+            color: #fff7ed;
+            font-size: 13px;
+            line-height: 1.45;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(20, 14, 30, 0.55);
+            transform: translate(-50%, 6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #voice-subtitle.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
         /* Vignette sinematik agar karakter & balkon lebih fokus */
         #vignette {
             position: absolute;
@@ -435,6 +459,9 @@
         <button class="food-item" data-food="hadiah" title="Seret ke badan Erpin">🎁</button>
         <span class="food-hint">seret ke mulutnya — kalau cuma dirayu dia ngiler</span>
     </div>
+
+    <!-- Subtitle dialog Erpin (Bahasa Indonesia) -->
+    <div id="voice-subtitle" class="glass-pill" aria-live="polite"></div>
 
     <!-- Toggle panel: bulatan transparan di pojok kanan atas -->
     <button id="ui-toggle" type="button" aria-label="Tampilkan panel kontrol" aria-expanded="false">✦</button>
@@ -772,9 +799,12 @@ const REACTION_FAMILIES = {
         loop: true,
         // Rata-rata baris roti 3,8 detik, jadi prop roti ditahan sampai suaranya selesai.
         holdMs: 3900,
-        // Affinity7 = "마시멜로 50개 한번에 먹어본 적 있어? 난 있어!" — baris yang memang soal melahap makanan.
+        // Baris yang semua isinya soal makanan/roti:
+        //   Affinity7 = "마시멜로 50개 한번에 먹어본 적 있어? 난 있어!" (pernah makan 50 marshmallow sekaligus?)
+        //   Stage     = "빨리 끝내고 브런치 먹으러 갈거야!" (cepat selesai, aku mau pergi makan brunch)
+        //   Equipment = "이거 바꿔먹으면⋯ 빵 살 수 있어⋯?" (kalau ini kutukar, bisa beli roti nggak?)
         // Affinity6 sudah dibuang: itu lelucon elf vs peri, tidak ada hubungannya dengan makan.
-        voice: ['Affinity7']
+        voice: ['Affinity7', 'Stage', 'Equipment']
     },
     hadiah: {
         label: 'Diberi hadiah', icon: '🎁', fx: 'heart', burst: 6,
@@ -1139,11 +1169,135 @@ function resolveVoicePath(baseKey, lang, skinIdx) {
     return `${folder}/Voice_Erpin_${baseKey}${suffix}.ogg`;
 }
 
+/**
+ * Subtitle Indonesia untuk setiap baris suara Erpin.
+ * Kunci = bagian nama file setelah "Voice_Erpin_" (mis. "Touch1", "Touch1_Skin2").
+ * Baris berakhiran _Skin1/_Skin2/_Skin3 adalah dialog alternatif yang dipakai
+ * saat skin 1-3 aktif, jadi teksnya memang berbeda dari versi dasar:
+ *   Skin1 = Hard Walking Holiday, Skin2 = Field Trip, Skin3 = Royal Gossip.
+ * Teks Korea diambil dari daftar dialog resmi Erpin, lalu diterjemahkan bebas
+ * ke bahasa Indonesia sehari-hari supaya pas dengan nada bicaranya.
+ */
+const VOICE_SUBTITLES = {
+    // Interaksi: cubit/tarik pipi, elus kepala, gelitik
+    Touch1: 'Buu~ jangan ditarik-tarik~!',
+    Touch1_1: 'Sakit, tahu! Nanti kamu traktir roti, kan?',
+    Touch1_2: 'Fufufu, sekarang trik itu nggak mempan lagi?',
+    Touch2: 'Apa? Ini gerakan pemanasan sebelum mencubitku?',
+    Touch2_1: 'Ini memujiku? Terakhir dipuji kapan ya⋯?',
+    Touch2_2: 'Gitu~ gitu~ elus terus~',
+    DutchRubEnd1: 'Ah! Hei! Jangan pukul kepalaku! Nanti makin bodoh!',
+    // Baris kedua reaksi kepala: rintihan pendek, bukan kalimat panjang.
+    DutchRubEnd2: 'Aduuh⋯ aduh, sakit⋯',
+
+    Touch1_Skin1: 'Gara-gara salah sedikit pakai sekop, aku dimarahi begini?!',
+    Touch1_Skin2: 'Aduh! Rambut yang dielus Ner jadi rusak nanti!',
+    Touch1_Skin3: 'Hei! Mau ngadu ke Ner, ya?!',
+    Touch1_1_Skin1: 'Huh. Aku main begini demi kamu lho.',
+    Touch1_1_Skin2: 'Jadi aku dilarang lari-lari lagi?!',
+    Touch1_1_Skin3: 'Ugh⋯ semoga pesta ini cepat selesai.',
+    Touch1_2_Skin1: 'Hmph. Sekarang malah asyik sendiri, ya.',
+    Touch1_2_Skin2: 'Uuh! Awas kamu! Nanti kejar-kejaran, lihat saja!',
+    Touch1_2_Skin3: 'Tanganku gatal nih..! Gatal...!',
+    Touch2_Skin1: 'Mau lepas helm ini dulu baru elus-elus?',
+    Touch2_Skin2: 'Ehehe! Aku hebat, kan?',
+    Touch2_Skin3: 'Hihi~ jadi karena aku rapi, kamu memujiku?',
+    Touch2_1_Skin1: 'Aku hebat, kan? Iya, kan?! Ehehehe!',
+    Touch2_1_Skin2: 'Aku jawab benar ya? Tadi ada kuis ya?',
+    Touch2_1_Skin3: 'Makasih, Ketua! Hehehe.',
+    Touch2_2_Skin1: 'Katanya nggak boleh dilepas karena aturan keselamatan! Terima kasih hatinya saja!',
+    Touch2_2_Skin2: 'Ayo kita main bareng terus, Ketua! Hehe!',
+    Touch2_2_Skin3: 'Hehe, main sama Ketua lebih enak daripada pesta!',
+    DutchRubEnd2_Skin1: 'Hmph! Berkat helm ini, aku nggak sakit sama sekali~',
+    DutchRubEnd2_Skin2: 'Awawawa! A, berhenti mukulnya!',
+    DutchRubEnd2_Skin3: 'Auw! Kenapa mukul lagi?!',
+
+    // Baris afinitas (dipakai juga oleh direktur idle & reaksi)
+    Affinity1_1: 'Kali ini kita mau bertualang ke mana ya?',
+    Affinity1_2: 'Gawat! Istana butuh tenagamu! ⋯Kamar kecilku tolong bersihkan ya!',
+    Affinity1_3: 'Walau kelihatanku begini, aku ini ratu, tahu!',
+    Affinity2: 'Ada sisa camilan nggak? Aku lapar~!',
+    Affinity3: 'Uuh~ malas~! Nggak bisa kamu yang beliin roti buatku? Nanti kukasih kartu tukang roti.',
+    Affinity4: 'Pembagian roti yang adil untuk semua!',
+    Affinity5: 'Kadang aku pengin main seenaknya, nggak peduli omelan Ner.',
+    Affinity7: 'Pernah makan 50 marshmallow sekaligus? Aku pernah!',
+
+    // Reaksi menang / kalah / tumbang
+    Victory1: 'Aku kan ratu, jadi ya pasti menang!',
+    Victory2: 'Sekarang beliin roti! Aku sudah lakukan semua yang kamu suruh, kan!',
+    Defeat1: 'Uuh~ tinggal sedikit lagi sebenarnya!',
+    Defeat2: 'Sepertinya ini memang agak nggak mungkin!',
+    Die1: 'Ugh⋯ ini gara-gara gula darahku turun⋯',
+    Die2: 'Uuuh⋯',
+
+    // Level / perlengkapan / UI
+    LevelUp: 'Aku sudah cukup kuat, jadi ayo main~!',
+    HeroUpgrade: 'Aku ratu, masih harus naik pangkat lagi?',
+    HeroSkill: 'Sihirku kuat, tahu!',
+    Equipment: 'Kalau ini kutukar, bisa dapat roti nggak⋯?',
+    Board: 'Satu langkah bersejarah untuk ratu peri!',
+    DeckSetting1: 'Uuh, malasnya~!',
+    DeckSetting2: 'Ribet ya, kan? Asal-asalan saja.',
+    Stage: 'Cepat selesaikan, aku mau pergi makan brunch!',
+    AsideUpgrade: 'Aneh. Kenapa makan terus tapi tetap lapar? Iya kan? Cuma perasaan, kan? Nanti kalau makan terus pasti kenyang.',
+
+    Equipment_Skin1: 'Oh, sekop baru ya? Ayo bikin istana pasir!',
+    Equipment_Skin2: 'Wah! Tanaman yang belum pernah kulihat! Cepat catat!',
+    Equipment_Skin3: 'Wah, banyak barang berkilau di sini!',
+    Board_Skin1: 'Ah~ sisi ini juga mau dicor?',
+    Board_Skin2: 'Hari ini jalan-jalan ke taman bunga!',
+    Board_Skin3: 'Pesta hari ini di sebelah sana ya?',
+    HeroSkill_Skin1: 'Ah~ simai, simai!',
+    HeroSkill_Skin2: 'Aku harus keliling dunia dan menambah pengalaman!',
+    HeroSkill_Skin3: 'Kakak mengajariku trik memakai sihir!',
+    HeroUpgrade_Skin1: 'Sekarang aku sudah sepuluh, berarti berikutnya seratus ya?',
+    HeroUpgrade_Skin2: 'Hehehe! Sekarang tinggal tumbuh besar!',
+    HeroUpgrade_Skin3: 'Aku harus menjaga wibawa sebagai ratu.',
+    LevelUp_Skin1: 'Ya, semua orang tumbuh sambil berjuang.',
+    LevelUp_Skin2: 'Aku akan belajar rajin! Hihi!',
+    LevelUp_Skin3: 'Harus bersikap sopan. Sambil makan kue saja⋯.'
+};
+
+let subtitleTimer = null;
+let subtitleOwnerAudio = null;
+
+function hideVoiceSubtitle() {
+    const el = document.getElementById('voice-subtitle');
+    if (el) el.classList.remove('show');
+    subtitleOwnerAudio = null;
+    if (subtitleTimer !== null) {
+        clearTimeout(subtitleTimer);
+        subtitleTimer = null;
+    }
+}
+
+// Tampilkan terjemahan baris yang sedang berbunyi; hilang saat audionya selesai.
+function showVoiceSubtitle(baseKey, audio, skinIdx) {
+    const el = document.getElementById('voice-subtitle');
+    if (!el) return;
+    const hasSkinVariant = skinIdx >= 1 && skinIdx <= 3 && SKIN_VOICED_BASES.has(baseKey);
+    const key = hasSkinVariant ? `${baseKey}_Skin${skinIdx}` : baseKey;
+    const text = VOICE_SUBTITLES[key] || VOICE_SUBTITLES[baseKey];
+    if (!text) {
+        hideVoiceSubtitle();
+        return;
+    }
+    el.textContent = text;
+    el.classList.add('show');
+    subtitleOwnerAudio = audio || null;
+    if (subtitleTimer !== null) clearTimeout(subtitleTimer);
+    // Jaring pengaman kalau event "ended" tidak pernah datang.
+    subtitleTimer = setTimeout(() => {
+        if (!audio || audio.ended || audio.paused) hideVoiceSubtitle();
+    }, 12000);
+}
+
 // Satu pintu untuk memasang voice aktif + membersihkannya saat selesai/error.
 function trackErpinVoice(audio, source) {
     currentVoiceAudio = audio;
     currentVoiceSource = source;
     const release = () => {
+        if (subtitleOwnerAudio === audio) hideVoiceSubtitle();
         if (currentVoiceAudio === audio) {
             currentVoiceAudio = null;
             currentVoiceSource = null;
@@ -1161,6 +1315,7 @@ function isVoiceActive(source) {
 }
 
 function stopErpinVoice() {
+    hideVoiceSubtitle();
     if (currentVoiceAudio) {
         try {
             currentVoiceAudio.pause();
@@ -1201,6 +1356,7 @@ function playErpinVoiceFromPool(poolKey, candidates, options = {}) {
         const audio = new Audio(url);
         audio.volume = state.voiceVolume;
         trackErpinVoice(audio, 'anim');
+        showVoiceSubtitle(chosen, audio, state.skinIndex);
         lastVoicePlayTime = now;
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -1213,6 +1369,7 @@ function playErpinVoiceFromPool(poolKey, candidates, options = {}) {
                     const fb = new Audio(fallbackUrl);
                     fb.volume = state.voiceVolume;
                     trackErpinVoice(fb, 'anim');
+                    showVoiceSubtitle(chosen, fb, 0);
                     fb.play().catch(() => {});
                 }
             });
@@ -1369,6 +1526,7 @@ function activateIdleShowcase(showcase, token, audio) {
 
     idleDirector.showcaseAnim = showcase.anim;
     idleDirector.showcaseVoiceKey = showcase.voiceKey;
+    showVoiceSubtitle(showcase.voiceKey, audio, state.skinIndex);
 
     const anim = player && player.skeleton ? player.skeleton.data.findAnimation(showcase.anim) : null;
     const holdMs = anim ? Math.max(anim.duration * 1000, 1600) : 2667;
