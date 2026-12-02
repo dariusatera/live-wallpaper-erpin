@@ -1331,7 +1331,9 @@ function positionVoiceSubtitle() {
     const headX = head ? head.x : rect.left + rect.width * 0.5;
     const headTopY = top ? top.y : (head ? head.y - rect.height * 0.16 : rect.top + rect.height * 0.3);
 
-    const gap = 8;
+    // Jarak balon dari ubun-ubun: dibuat agak lega supaya tidak menutupi
+    // kepala/topi Erpin dan ekornya tetap terlihat menunjuk ke bawah.
+    const gap = 30;
     const bubbleW = el.offsetWidth;
     const bubbleH = el.offsetHeight;
     const margin = 10;
