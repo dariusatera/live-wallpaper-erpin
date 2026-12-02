@@ -780,10 +780,12 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        // Baris kaget/protes: "뭐야?" dan "뿌에엥 당기지 마~!".
-        // Spawn1/2 dan AsideGet adalah baris pembuka & cerita — Spawn2 = "하!하!하!"
-        // (tawa sombong), jadi tidak dipakai lagi di sini.
-        voice: ['Touch2', 'Touch1']
+        // Terkejut: pekik panik "큰일이야!" (Affinity1_2) lalu Erpin refleks
+        // memperkenalkan diri dengan gaya (Spawn1).
+        // Touch1/Touch2 dibuang dari sini: isinya soal ditarik/cubit ("뿌에엥 당기지 마~!",
+        // "뭐야? 꼬집기 전 준비 동작이야?") jadi aneh untuk reaksi kaget.
+        // Spawn2 tetap tidak dipakai: itu tawa sombong "하!하!하!".
+        voice: ['Affinity1_2', 'Spawn1']
     },
     kesal: {
         label: 'Kesal', icon: '💢', fx: 'sweat', burst: 5,
@@ -1163,7 +1165,7 @@ const ANIM_VOICE_MAP = {
     // Animasi reaksi klik / tap
     Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
-    Surprise_1: ['Touch2', 'Touch1'],
+    Surprise_1: ['Affinity1_2', 'Spawn1'],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
     Eat_1: ['Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
@@ -1242,6 +1244,7 @@ const VOICE_SUBTITLES = {
     Affinity4: 'Pembagian roti yang adil untuk semua!',
     Affinity5: 'Kadang aku pengin main seenaknya, nggak peduli omelan Ner.',
     Affinity7: 'Pernah makan 50 marshmallow sekaligus? Aku pernah!',
+    Spawn1: 'Pelindung Elias, ratu peri Erpin, muncul~!',
 
     // Reaksi menang / kalah / tumbang
     Victory1: 'Aku kan ratu, jadi ya pasti menang!',
