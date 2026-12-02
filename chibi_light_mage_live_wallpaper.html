@@ -303,6 +303,15 @@
             <button onclick="setActionMode('tickle')" id="btn-mode-tickle" class="btn-chip" title="Selalu menggelitik">Gelitik</button>
         </div>
 
+        <div class="dock-group dock-group-hide-sm">
+            <span class="dock-label">🍡 Interaksi</span>
+            <button onclick="giveReaction('makan')" class="btn-chip" title="Beri makan — animasi Eat_1..11">🍰 Makan</button>
+            <button onclick="giveReaction('roti')" class="btn-chip" title="Beri roti — animasi Bbang">🥖 Roti</button>
+            <button onclick="giveReaction('hadiah')" class="btn-chip" title="Beri hadiah — animasi Present_1..3">🎁 Hadiah</button>
+            <button onclick="giveReaction('sedih')" class="btn-chip" title="Tegur Erpin — animasi Sad_1..17">🙅 Tegur</button>
+            <button onclick="giveReaction('hantam')" class="btn-chip" title="Hantam — animasi Smash_End">💥 Hantam</button>
+        </div>
+
         <div class="dock-group">
             <span class="dock-label">🔊 Suara</span>
             <button onclick="setVoiceLang('kor')" id="btn-voice-kor" class="btn-chip active" title="Suara Korea (Trickcal KR)">KR</button>
@@ -319,7 +328,7 @@
 
     <!-- Petunjuk interaksi singkat -->
     <div id="interaction-hint" class="glass-pill">
-        🤏 <b>Tarik pipi</b> Erpin untuk mencubit &nbsp;|&nbsp; 🖐️ <b>Usap kepala/perut</b> untuk elus &amp; gelitik &nbsp;|&nbsp; 👆 <b>Klik</b> reaksi &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
+        👆 <b>Kepala</b> dipuji &nbsp;·&nbsp; <b>pipi</b> gemas &nbsp;·&nbsp; <b>perut</b> dia lapar &nbsp;·&nbsp; <b>kaki</b> kesal &nbsp;|&nbsp; 🍰 <b>Makan / roti / hadiah / tegur</b> lewat tombol di atas &nbsp;|&nbsp; 🤏 <b>Tarik pipi keras</b> bikin kesal &nbsp;|&nbsp; <b>Klik kanan / 1-6</b> ganti skin
     </div>
 
     <!-- Kotak pesan notifikasi halus -->
@@ -550,7 +559,7 @@ function updateStageGeometry() {
 let player = null;
 let availableAnims = {};
 let reactionTimer = null;
-let reactionCounter = 0;
+const reactionCursor = {};
 
 // State fisika cubit pipi (elastic spring + bone deformation)
 const pinchState = {
@@ -572,13 +581,135 @@ const pinchState = {
     rubPhase: 0,
     pointerId: null,
     movedDist: 0,
+    intent: 'malu',     // aksi reaksi tap yang cocok dengan zona yang disentuh
     lastFxTime: 0
 };
 
-const TAP_REACTIONS = [
-    'Shy_1', 'Happy_1', 'Surprise_1', 'Angry_1',
-    'Eat_1', 'Bbang_1', 'Present_1', 'Smash_End_1'
-];
+/**
+ * KAMUS REAKSI TAP — TIAP AKSI PUNYA KELUARGA ANIMASI SENDIRI
+ * ------------------------------------------------------------------
+ * Varian animasi diputar BERURUTAN (bukan acak): aksi yang sama berikutnya
+ * memakai varian selanjutnya, lalu kembali ke varian pertama setelah semua
+ * varian tampil. Jadi reaksi selalu cocok dengan aksinya, sekaligus semua
+ * animasi di aset benar-benar terpakai.
+ *   Kepala -> Dipuji   : Happy_1..19
+ *   Pipi   -> Gemas    : Shy_1..2
+ *   Perut  -> Lapar    : Hungry_1..3  (lanjut ambil tombol Makan)
+ *   Sekitar badan -> Kaget : Surprise_1..7
+ *   Kaki   -> Kesal    : Angry_1..16 + Notmyfault_1..4
+ *   Tombol -> Makan / Roti / Hadiah / Tegur / Hantam : Eat / Bbang / Present / Sad / Smash_End
+ */
+function animFamily(prefix, from, to) {
+    const list = [];
+    for (let i = from; i <= to; i++) list.push(`${prefix}${i}`);
+    return list;
+}
+
+const REACTION_FAMILIES = {
+    puji: {
+        label: 'Dipuji', icon: '✨', fx: 'heart', burst: 5,
+        names: animFamily('Happy_', 1, 19),
+        voice: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4']
+    },
+    malu: {
+        label: 'Digemasi', icon: '💗', fx: 'heart', burst: 4,
+        names: animFamily('Shy_', 1, 2),
+        voice: ['Affinity2', 'Affinity3', 'Affinity5']
+    },
+    kaget: {
+        label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
+        names: animFamily('Surprise_', 1, 7),
+        voice: ['Spawn1', 'Spawn2', 'AsideGet']
+    },
+    kesal: {
+        label: 'Kesal', icon: '💢', fx: 'sweat', burst: 5,
+        names: animFamily('Angry_', 1, 16).concat(animFamily('Notmyfault_', 1, 4)),
+        voice: ['Defeat1', 'Defeat2', 'Die1', 'Die2']
+    },
+    lapar: {
+        label: 'Lapar', icon: '🍽️', fx: 'note', burst: 4,
+        names: animFamily('Hungry_', 1, 3),
+        voice: ['Affinity6', 'Affinity7']
+    },
+    sedih: {
+        label: 'Ditegur', icon: '🥺', fx: 'sweat', burst: 4,
+        names: animFamily('Sad_', 1, 17),
+        voice: ['Defeat2', 'Die1']
+    },
+    makan: {
+        label: 'Diberi makan', icon: '🍰', fx: 'heart', burst: 6,
+        names: animFamily('Eat_', 1, 11),
+        voice: ['Affinity6', 'Affinity7', 'Equipment']
+    },
+    roti: {
+        label: 'Diberi roti', icon: '🥖', fx: 'sparkle', burst: 5,
+        names: ['Bbang_1'],
+        voice: ['HeroSkill', 'AsideUpgrade', 'Trickcal1']
+    },
+    hadiah: {
+        label: 'Diberi hadiah', icon: '🎁', fx: 'heart', burst: 6,
+        names: animFamily('Present_', 1, 3),
+        voice: ['Board', 'DeckSetting1', 'DeckSetting2', 'Stage']
+    },
+    hantam: {
+        label: 'Hantam', icon: '💥', fx: 'sparkle', burst: 6,
+        names: ['Smash_End_1', 'Smash_End_2'],
+        voice: ['HeroSkill', 'Trickcal2', 'Victory2']
+    }
+};
+
+function getReactionAnchor() {
+    const head = getBoneScreenPos('Head');
+    if (head) return { x: head.x, y: head.y };
+    const rect = erpinStage.getBoundingClientRect();
+    return { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.36 };
+}
+
+// Varian berikutnya untuk satu keluarga reaksi (deterministik, bukan acak).
+function pickFamilyAnim(familyKey) {
+    const family = REACTION_FAMILIES[familyKey];
+    if (!family) return null;
+    const list = family.names.filter(n => availableAnims[n]);
+    if (!list.length) return null;
+    const cursor = (reactionCursor[familyKey] || 0) % list.length;
+    reactionCursor[familyKey] = (cursor + 1) % list.length;
+    return list[cursor];
+}
+
+/**
+ * Jalankan satu aksi reaksi (dipakai tap zona maupun tombol interaksi).
+ * Mengembalikan nama animasi yang diputar, atau null bila tidak tersedia.
+ */
+function triggerReaction(familyKey, clientX, clientY) {
+    const family = REACTION_FAMILIES[familyKey];
+    if (!family) return null;
+    const animName = pickFamilyAnim(familyKey);
+    if (!animName) return null;
+
+    interruptIdleDirector();
+    clearTimeout(reactionTimer);
+    playAnimSafe([animName], false, 0.12);
+    playErpinVoiceFromPool(familyKey, family.voice, { force: true });
+
+    const anim = player && player.skeleton ? player.skeleton.data.findAnimation(animName) : null;
+    scheduleReturnToIdle(anim ? Math.max(1200, anim.duration * 1000) : 2000);
+
+    let fxX = clientX;
+    let fxY = clientY;
+    if (fxX === undefined || fxY === undefined) {
+        const anchor = getReactionAnchor();
+        fxX = anchor.x;
+        fxY = anchor.y;
+    }
+    spawnFxParticle(fxX, fxY - 10, family.fx, family.burst);
+    showToast(`${family.icon} ${family.label} · ${animName}`);
+    return animName;
+}
+
+// Dipanggil tombol interaksi di control dock (makan, hadiah, dst).
+function giveReaction(familyKey) {
+    return triggerReaction(familyKey);
+}
 
 // ============================================================================
 // SISTEM VOICE ERPIN (KOR / JPN) SESUAI ANIMASI & SKIN DI GAME
@@ -661,8 +792,15 @@ function stopErpinVoice() {
 }
 
 function playErpinVoiceForAnim(animName, options = {}) {
-    if (state.voiceLang === 'off') return null;
     const candidates = ANIM_VOICE_MAP[animName];
+    if (!candidates || !candidates.length) return null;
+    return playErpinVoiceFromPool(animName, candidates, options);
+}
+
+// Satu keluarga reaksi memakai satu pool suara, bukan satu nama animasi,
+// supaya setiap varian animasi tetap mendapat baris suara yang cocok.
+function playErpinVoiceFromPool(poolKey, candidates, options = {}) {
+    if (state.voiceLang === 'off') return null;
     if (!candidates || !candidates.length) return null;
 
     const now = performance.now();
@@ -671,10 +809,10 @@ function playErpinVoiceForAnim(animName, options = {}) {
         return null;
     }
 
-    const prevKey = lastVoiceKeyByAnim[animName];
+    const prevKey = lastVoiceKeyByAnim[poolKey];
     const pool = candidates.length > 1 ? candidates.filter(k => k !== prevKey) : candidates;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    lastVoiceKeyByAnim[animName] = chosen;
+    lastVoiceKeyByAnim[poolKey] = chosen;
 
     const url = resolveVoicePath(chosen, state.voiceLang, state.skinIndex);
     stopErpinVoice();
@@ -1083,9 +1221,10 @@ function detectZoneAtPoint(clientX, clientY) {
             const { leftScreenCheek, rightScreenCheek } = getCheekCentersScreen();
             const dR = Math.hypot(clientX - leftScreenCheek.x, clientY - leftScreenCheek.y);
             const dL = Math.hypot(clientX - rightScreenCheek.x, clientY - rightScreenCheek.y);
-            return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+            return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'malu' };
         }
-        return { mode: state.actionMode, side: 'right' };
+        if (state.actionMode === 'pat') return { mode: 'pat', side: 'center', intent: 'puji' };
+        return { mode: 'tickle', side: 'center', intent: 'lapar' };
     }
 
     const patPos = getBoneScreenPos('Character_Pat');
@@ -1095,7 +1234,7 @@ function detectZoneAtPoint(clientX, clientY) {
 
     // 1. Cek area kepala atas (Elus kepala)
     if (patPos && clientY < patPos.y + scaleRef * 0.04 && Math.abs(clientX - patPos.x) < scaleRef * 0.20) {
-        return { mode: 'pat', side: 'center' };
+        return { mode: 'pat', side: 'center', intent: 'puji' };
     }
 
     // 2. Cek area pipi langsung (Cubit pipi ala Trickcal)
@@ -1104,20 +1243,26 @@ function detectZoneAtPoint(clientX, clientY) {
     const dHead = head ? Math.hypot(clientX - head.x, clientY - head.y) : 9999;
 
     if (Math.min(dR, dL) < scaleRef * 0.12) {
-        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'malu' };
     }
 
     // 3. Cek area perut / dada (Gelitik)
     if (ticklePos && Math.hypot(clientX - ticklePos.x, clientY - ticklePos.y) < scaleRef * 0.14) {
-        return { mode: 'tickle', side: 'center' };
+        return { mode: 'tickle', side: 'center', intent: 'lapar' };
     }
 
     // 4. Area wajah umum tetap memicu cubit pipi terdekat
     if (dHead < scaleRef * 0.18) {
-        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+        return { mode: 'pinch', side: dR <= dL ? 'right' : 'left', intent: 'malu' };
     }
 
-    return { mode: 'pinch', side: dR <= dL ? 'right' : 'left' };
+    // 5. Di luar badan (kaki / bawah gaun): disentuh sembarangan bikin kesal
+    const nearFeet = !!ticklePos && clientY > ticklePos.y + scaleRef * 0.12;
+    return {
+        mode: 'pinch',
+        side: dR <= dL ? 'right' : 'left',
+        intent: nearFeet ? 'kesal' : 'kaget'
+    };
 }
 
 function playAnimSafe(candidates, loop = false, mix = 0.12) {
@@ -1150,23 +1295,6 @@ function scheduleReturnToIdle(delayMs = 2600) {
     reactionTimer = setTimeout(() => {
         if (!pinchState.active) playIdle();
     }, delayMs);
-}
-
-function triggerTapReaction(clientX, clientY) {
-    const valid = TAP_REACTIONS.filter(n => availableAnims[n]);
-    if (!valid.length) return;
-    interruptIdleDirector();
-    const animName = valid[reactionCounter % valid.length];
-    reactionCounter++;
-    playAnimSafe([animName], false, 0.12);
-    playErpinVoiceForAnim(animName, { force: true });
-    const anim = player.skeleton.data.findAnimation(animName);
-    const durMs = anim ? Math.max(1400, anim.duration * 1000) : 2200;
-    scheduleReturnToIdle(durMs);
-
-    const fxType = animName.startsWith('Shy') || animName.startsWith('Happy') ? 'heart' :
-                   animName.startsWith('Angry') ? 'sweat' : 'sparkle';
-    spawnFxParticle(clientX, clientY - 10, fxType, 5);
 }
 
 let appliedBoneDeltas = [];
@@ -1429,6 +1557,7 @@ erpinStage.addEventListener('pointerdown', (e) => {
     pinchState.pointerId = e.pointerId;
     pinchState.mode = zone.mode;
     pinchState.side = zone.side;
+    pinchState.intent = zone.intent || 'malu';
     pinchState.startX = e.clientX;
     pinchState.startY = e.clientY;
     pinchState.curX = e.clientX;
@@ -1516,6 +1645,8 @@ function releasePinch(e) {
 
     const wasQuickTap = pinchState.movedDist < 9 && Math.hypot(pinchState.pullX, pinchState.pullY) < 12;
     const prevMode = pinchState.mode;
+    const tapIntent = pinchState.intent;
+    const hardPull = pinchState.stretch > 0.55;
     const cx = pinchState.curX;
     const cy = pinchState.curY;
 
@@ -1523,9 +1654,16 @@ function releasePinch(e) {
     pinchState.pointerId = null;
     pinchState.pullX = 0;
     pinchState.pullY = 0;
+    pinchState.stretch = 0;
 
     if (wasQuickTap) {
-        triggerTapReaction(cx, cy);
+        triggerReaction(tapIntent, cx, cy);
+        return;
+    }
+
+    // Cubitan terlalu keras: Erpin kesal (varian Angry berurutan).
+    if (prevMode === 'pinch' && hardPull) {
+        triggerReaction('kesal', cx, cy);
         return;
     }
 
@@ -2439,8 +2577,7 @@ window.addEventListener('keydown', (e) => {
         setVoiceLang(state.voiceLang === 'off' ? 'kor' : 'off');
     } else if (key === ' ') {
         e.preventDefault();
-        const rect = erpinStage.getBoundingClientRect();
-        triggerTapReaction(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45);
+        triggerReaction('puji');
     }
 });
 
