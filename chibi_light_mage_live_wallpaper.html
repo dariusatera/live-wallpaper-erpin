@@ -759,7 +759,10 @@ const REACTION_FAMILIES = {
         label: 'Diberi makan', icon: '🍰', fx: 'heart', burst: 6,
         // Eat_8 khusus roti (memunculkan prop roti), jadi tidak dipakai di sini.
         names: animFamily('Eat_', 1, 11).filter(n => n !== 'Eat_8'),
-        voice: ['Affinity6', 'Affinity7', 'Equipment']
+        // Affinity7 = "마시멜로 50개 한번에 먹어본 적 있어? 난 있어!" (makan 50 marshmallow sekali habis).
+        // Affinity6 = "엘프랑 요정이 뭐가 다르냐고? 종족차별 발언이야!" — guyon soal diskriminasi ras,
+        // bukan soal makan, jadi dibuang dari reaksi makanan.
+        voice: ['Affinity7', 'Equipment']
     },
     roti: {
         label: 'Diberi roti', icon: '🥖', fx: 'sparkle', burst: 5,
@@ -767,9 +770,11 @@ const REACTION_FAMILIES = {
         // Bbang_1 bukan makan roti (itu pose sihir), jadi tidak dipakai di sini.
         names: ['Eat_8'],
         loop: true,
-        holdMs: 2800,
-        // Baris makan (pasangan animasi Eat di game), bukan baris skill/Equipment.
-        voice: ['Affinity6', 'Affinity7']
+        // Rata-rata baris roti 3,8 detik, jadi prop roti ditahan sampai suaranya selesai.
+        holdMs: 3900,
+        // Affinity7 = "마시멜로 50개 한번에 먹어본 적 있어? 난 있어!" — baris yang memang soal melahap makanan.
+        // Affinity6 sudah dibuang: itu lelucon elf vs peri, tidak ada hubungannya dengan makan.
+        voice: ['Affinity7']
     },
     hadiah: {
         label: 'Diberi hadiah', icon: '🎁', fx: 'heart', burst: 6,
@@ -1109,7 +1114,7 @@ const ANIM_VOICE_MAP = {
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
     Surprise_1: ['Touch2', 'Touch1'],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
-    Eat_1: ['Affinity6', 'Affinity7', 'Equipment'],
+    Eat_1: ['Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
     Present_1: ['Board', 'DeckSetting1', 'DeckSetting2', 'Stage'],
     Smash_End_1: ['DutchRubEnd1', 'Die2'],
