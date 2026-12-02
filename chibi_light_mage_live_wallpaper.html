@@ -780,12 +780,10 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        // Aset Erpin tidak punya dialog "kaget" khusus, jadi reaksi kaget dirangkai
-        // dari dua suara aslinya: yelp kaget "아!" (potongan DutchRubEnd1, lihat
-        // playStartleYelp) lalu baris panik "큰일이야!" (Affinity1_2).
-        // Touch1/2 dibuang dari sini karena isinya soal ditarik & dicubit,
-        // Spawn2 tawa sombong, Spawn1 pengumuman panggung.
-        voice: ['Affinity1_2'],
+        // Tidak memakai dialog utuh: yang berbunyi hanya pekik kaget pendek
+        // (STARTLE_VARIANTS, bergantian) supaya tidak berdampingan dengan baris
+        // panjang seperti Affinity1_2.
+        voice: [],
         sfx: 'startle'
     },
     kesal: {
@@ -880,9 +878,12 @@ function triggerReaction(familyKey, clientX, clientY) {
     if (family.voice && family.voice.length) {
         playErpinVoiceFromPool(familyKey, family.voice, { force: true });
     } else if (family.subtitle) {
-        // Tanpa dialog: balon tetap muncul mengikuti pekik kagetnya.
+        // Tanpa dialog: balon tetap muncul mengikuti efek suaranya.
         stopErpinVoice();
         showSubtitleText(family.subtitle, null, family.subtitleMs);
+    } else {
+        // Reaksi tanpa dialog (mis. pekik kaget): hentikan dialog yang masih jalan.
+        stopErpinVoice();
     }
 
     const anim = player && player.skeleton ? player.skeleton.data.findAnimation(animName) : null;
@@ -969,26 +970,40 @@ function playImpactThud() {
     } catch (e) {}
 }
 
-// Pekik kaget: potongan suara Erpin sendiri (0,34 s KR / 0,72 s JP) dari seruan
-// "아! 야!" di DutchRubEnd1 — yelp kaget paling tajam yang ada di aset.
-// Sudah dinormalisasi ke sekitar -12 dB RMS dan diberi fade pendek.
-// Sengaja TIDAK dicampur nada sintetis: yang berbunyi hanya suara Erpin.
+// Pekik kaget: potongan AWAL dari empat dialog Erpin yang dibuka dengan seruan
+// terkejut. Masing-masing sudah dipotong (KR 0,3-0,7 s / JP 0,7-1,0 s),
+// disamakan loudness-nya (~-12 dB RMS), dan diberi fade pendek.
+// Diputar BERGANTIAN (bukan acak) dan tidak pernah ditumpuk dengan dialog lain.
+const STARTLE_VARIANTS = [
+    { file: 'Voice_Erpin_Startle1.ogg', bubble: 'Hah—?!' },   // "아! 야!⋯" (DutchRubEnd1)
+    { file: 'Voice_Erpin_Startle2.ogg', bubble: 'Buu—?!' },   // "뿌에엥~" (Touch1)
+    { file: 'Voice_Erpin_Startle3.ogg', bubble: 'Aduh—!' },   // "으윽⋯" (Die1)
+    { file: 'Voice_Erpin_Startle4.ogg', bubble: 'Hah?' }      // "뭐야?⋯" (Touch2)
+];
+let startleCursor = 0;
 let startleAudio = null;
+
 function playStartleYelp() {
     if (state.voiceLang === 'off') return;
     if (startleAudio) {
         try { startleAudio.pause(); } catch (e) {}
         startleAudio = null;
     }
+
+    const variant = STARTLE_VARIANTS[startleCursor % STARTLE_VARIANTS.length];
+    startleCursor = (startleCursor + 1) % STARTLE_VARIANTS.length;
+
     try {
         const folder = state.voiceLang === 'jpn' ? 'jp' : 'kr';
-        const audio = new Audio(`${VOICE_BASE_DIR}/${folder}/Voice_Erpin_Startle.ogg`);
+        const audio = new Audio(`${VOICE_BASE_DIR}/${folder}/${variant.file}`);
         audio.volume = state.voiceVolume;
         audio.preload = 'auto';
         startleAudio = audio;
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
     } catch (e) {}
+
+    showSubtitleText(variant.bubble, null, 1200);
 }
 
 // Gemuruh perut saat makanan cuma dirayu (aset tidak punya dialog "lapar").
@@ -1195,8 +1210,8 @@ const ANIM_VOICE_MAP = {
     // Animasi reaksi klik / tap
     Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
-    // Animasi kaget: baris panik Erpin (pekik sintetis ditambahkan di keluarganya).
-    Surprise_1: ['Affinity1_2'],
+    // Animasi kaget tidak memakai dialog; pekiknya dibuat di playStartleYelp().
+    Surprise_1: [],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
     Eat_1: ['Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
