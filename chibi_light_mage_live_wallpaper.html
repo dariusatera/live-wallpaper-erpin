@@ -740,9 +740,12 @@ const REACTION_FAMILIES = {
         voice: ['Defeat1', 'Defeat2', 'Die1', 'Die2']
     },
     lapar: {
-        label: 'Lapar', icon: '🍽️', fx: 'note', burst: 4,
+        label: 'Ngiler', icon: '🍽️', fx: 'note', burst: 4,
         names: animFamily('Hungry_', 1, 3),
-        voice: ['Affinity6', 'Affinity7']
+        // Aset tidak punya baris suara "lapar", jadi jangan memakai dialog lain
+        // (Affinity6/7 itu baris saat makan) — cukup gemuruh perut.
+        voice: [],
+        sfx: 'growl'
     },
     sedih: {
         label: 'Ditegur', icon: '🥺', fx: 'sweat', burst: 4,
@@ -817,6 +820,7 @@ function triggerReaction(familyKey, clientX, clientY) {
     }
     spawnFxParticle(fxX, fxY - 10, family.fx, family.burst);
     if (family.impact) playImpactFx(fxX, fxY);
+    if (family.sfx === 'growl') playHungryGrowl();
     showToast(`${family.icon} ${family.label} · ${animName}`);
     return animName;
 }
@@ -825,44 +829,92 @@ function triggerReaction(familyKey, clientX, clientY) {
  * Efek benturan: "duk" rendah + desis pendek, supaya tepukan jidat
  * terdengar seperti kena hantam, bukan sekadar suara animasi.
  */
-let impactAudioCtx = null;
+let sfxAudioCtx = null;
 
-function playImpactThud() {
-    if (state.voiceLang === 'off') return;
+// AudioContext bersama untuk efek suara (bukan dialog Erpin).
+function getSfxContext() {
+    if (state.voiceLang === 'off') return null;
     try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!impactAudioCtx) impactAudioCtx = new Ctx();
-        if (impactAudioCtx.state === 'suspended') impactAudioCtx.resume();
-        const now = impactAudioCtx.currentTime;
+        if (!Ctx) return null;
+        if (!sfxAudioCtx) sfxAudioCtx = new Ctx();
+        if (sfxAudioCtx.state === 'suspended') sfxAudioCtx.resume();
+        return sfxAudioCtx;
+    } catch (e) {
+        return null;
+    }
+}
 
-        const osc = impactAudioCtx.createOscillator();
-        const oscGain = impactAudioCtx.createGain();
+function playImpactThud() {
+    const audioCtx = getSfxContext();
+    if (!audioCtx) return;
+    try {
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(190, now);
         osc.frequency.exponentialRampToValueAtTime(56, now + 0.16);
         oscGain.gain.setValueAtTime(0.3 * state.voiceVolume, now);
         oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(oscGain).connect(impactAudioCtx.destination);
+        osc.connect(oscGain).connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.26);
 
         const dur = 0.09;
-        const frames = Math.ceil(impactAudioCtx.sampleRate * dur);
-        const buffer = impactAudioCtx.createBuffer(1, frames, impactAudioCtx.sampleRate);
+        const frames = Math.ceil(audioCtx.sampleRate * dur);
+        const buffer = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < frames; i++) {
             data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 2.2);
         }
-        const noise = impactAudioCtx.createBufferSource();
-        const noiseGain = impactAudioCtx.createGain();
-        const filter = impactAudioCtx.createBiquadFilter();
+        const noise = audioCtx.createBufferSource();
+        const noiseGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.value = 1500;
         noiseGain.gain.value = 0.16 * state.voiceVolume;
         noise.buffer = buffer;
-        noise.connect(filter).connect(noiseGain).connect(impactAudioCtx.destination);
+        noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
         noise.start(now);
+    } catch (e) {}
+}
+
+// Gemuruh perut saat makanan cuma dirayu (aset tidak punya dialog "lapar").
+function playHungryGrowl() {
+    const audioCtx = getSfxContext();
+    if (!audioCtx) return;
+    try {
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(80, now);
+        osc.frequency.linearRampToValueAtTime(62, now + 0.55);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(300, now);
+        filter.Q.value = 7;
+
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(7.5, now);
+        lfoGain.gain.value = 0.32;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.2 * state.voiceVolume, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.64);
+
+        lfo.connect(lfoGain).connect(gain.gain);
+        osc.connect(filter).connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.68);
+        lfo.stop(now + 0.68);
     } catch (e) {}
 }
 
