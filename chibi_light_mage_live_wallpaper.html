@@ -1290,7 +1290,9 @@ const VOICE_SUBTITLES = {
     Affinity4: 'Pembagian roti yang adil untuk semua!',
     Affinity5: 'Kadang aku pengin main seenaknya, nggak peduli omelan Ner.',
     Affinity7: 'Pernah makan 50 marshmallow sekaligus? Aku pernah!',
+    Affinity6: 'Elf sama peri bedanya apa?! Itu ujaran diskriminasi ras!',
     Spawn1: 'Pelindung Elias, ratu peri Erpin, muncul~!',
+    Spawn2: 'Ha! Ha! Ha!',
 
     // Reaksi menang / kalah / tumbang
     Victory1: 'Aku kan ratu, jadi ya pasti menang!',
@@ -1503,18 +1505,48 @@ function playErpinVoiceFromPool(poolKey, candidates, options = {}) {
  *   Affinity1_3  "이래봬도 난 여왕이라고!"
  *                "Walau kelihatanku begini, aku ini seorang ratu!"
  *
- * Keduanya adalah baris afinitas Lv.1 yang pendek (Affinity1_1: KR 2.21 s / JP
- * 2.11 s; Affinity1_3: KR 1.81 s / JP 2.13 s) sehingga pas di dalam satu loop
- * Idle (2.667 s). Baris tengah Affinity1_2 sengaja tidak dipakai karena terlalu
- * panjang (KR 5.13 s / JP 7.83 s) dan akan terpotong oleh loop idle.
- * Pasangan animasi + suara dibuat bergantian secara deterministik:
- *   Idle_2 <-> Affinity1_1   (Erpin mencari tujuan petualangan)
- *   Idle_3 <-> Affinity1_3   (Erpin menyombongkan diri sebagai ratu)
- * Idle_1 tetap menjadi pose dasar yang diamankan saat tidak ada dialog.
+ * Pasangan animasi + suara diputar BERGANTIAN secara deterministik (bukan acak),
+ * jadi semua animasi diam-diam yang ada di aset akhirnya ikut tampil:
+ *   - Idle_2/Idle_3 + Affinity1_1/1_3 = pose idle dasar.
+ *   - Blank_1..8, Close_1, Ottokhaji _1, Bbang_1 = animasi pendek (0,8-2,7 s)
+ *     yang sebelumnya sama sekali tidak pernah diputar. Semuanya hanya mengubah
+ *     ekspresi mata/mulut + lengan, tanpa memasang prop apa pun (sudah diaudit
+ *     lewat timeline Attachment: tidak ada slot Bbang/Cake/Present/Yanggaeng).
+ * Idle_1 tetap menjadi pose dasar yang diamankan saat tidak ada dialog, dan pose
+ * showcase selalu kembali sendiri karena finishIdleShowcase menunggu audionya.
+ *
+ * Teks tiap baris (sumber: daftar dialog resmi Erpin):
+ *   Affinity1_1 "이번엔 우리 어디로 모험을 가볼까?"        cari tujuan petualangan
+ *   Affinity1_3 "이래뵈도 난 여왕이라고!"                 menyombongkan diri
+ *   Affinity1_2 "큰일이야! 왕궁에 네 힘이 필요해!⋯"      panik, minta bantuan
+ *   Affinity6   "엘프랑 요정이 뭐가 다르냐고?⋯"           menggerutu (lelucon)
+ *   Affinity5   "가끔은 네르 눈치 안보고 막 놀러다니고 싶어." ingin main bebas
+ *   LevelUp     "적당히 강해졌으니깐, 놀자~!"             mengajak main
+ *   DeckSetting1"으, 귀찮은데~!"                          malas
+ *   Equipment   "이거 바꿔먹으면⋯ 빵 살 수 있어⋯?"        mikirin roti
+ *   Stage       "빨리 끝내고 브런치 먹으러 갈거야!"         mikirin makan
+ *   Affinity2   "간식 좀 남은 거 없어? 배고파~!"          lapar
+ *   HeroSkill   "내 마법은 강하다구!"                     pose tongkat sihir
+ *   Spawn2      "하!하!하!"                               tawa sombong
+ *   Board       "요정 여왕의 기념비적인 일보 전진!"        langkah jaya
  */
 const IDLE_SHOWCASES = [
+    // Pose idle dasar
     { anim: 'Idle_2', voiceKey: 'Affinity1_1' },
-    { anim: 'Idle_3', voiceKey: 'Affinity1_3' }
+    { anim: 'Idle_3', voiceKey: 'Affinity1_3' },
+
+    // Animasi pendek yang dulu tidak pernah tampil
+    { anim: 'Blank_1', voiceKey: 'Affinity1_2' },
+    { anim: 'Blank_2', voiceKey: 'Affinity6' },
+    { anim: 'Blank_3', voiceKey: 'Affinity5' },
+    { anim: 'Blank_4', voiceKey: 'LevelUp' },
+    { anim: 'Blank_5', voiceKey: 'DeckSetting1' },
+    { anim: 'Blank_6', voiceKey: 'Equipment' },
+    { anim: 'Blank_7', voiceKey: 'Stage' },
+    { anim: 'Blank_8', voiceKey: 'Affinity2' },
+    { anim: 'Bbang_1', voiceKey: 'HeroSkill' },
+    { anim: 'Ottokhaji _1', voiceKey: 'Spawn2' },
+    { anim: 'Close_1', voiceKey: 'Board' }
 ];
 
 const IDLE_TIMING = {
