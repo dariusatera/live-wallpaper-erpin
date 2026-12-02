@@ -779,8 +779,10 @@ const REACTION_FAMILIES = {
     hantam: {
         label: 'Dihantam', icon: '💥', fx: 'impact', burst: 4, impact: true,
         names: ['Smash_End_1', 'Smash_End_2'],
-        // Baris kesakitan (Die/Defeat), bukan baris skill/ucapan biasa.
-        voice: ['Die1', 'Die2', 'Defeat1']
+        // DutchRubEnd1 = reaksi "kena kepala" (yelp pendek), Die2 = rintihan.
+        // Die1 dan Defeat1 adalah baris kalah bertarung ("당 떨어져서 그래",
+        // "살짝만 더 까면 되는데") jadi tidak dipakai untuk tepukan jidat.
+        voice: ['DutchRubEnd1', 'Die2']
     }
 };
 
@@ -1110,7 +1112,7 @@ const ANIM_VOICE_MAP = {
     Eat_1: ['Affinity6', 'Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
     Present_1: ['Board', 'DeckSetting1', 'DeckSetting2', 'Stage'],
-    Smash_End_1: ['HeroSkill', 'Trickcal2', 'Victory2'],
+    Smash_End_1: ['DutchRubEnd1', 'Die2'],
 
     // Ganti skin
     Skin_Change: ['Board', 'DeckSetting1', 'DeckSetting2', 'Equipment']
