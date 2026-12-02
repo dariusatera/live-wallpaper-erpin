@@ -801,7 +801,14 @@ const REACTION_FAMILIES = {
     },
     sedih: {
         label: 'Ditegur', icon: '🥺', fx: 'sweat', burst: 4,
-        names: animFamily('Sad_', 1, 17),
+        // Sad_11 (4,67 s) adalah animasi menangis paling panjang — badannya
+        // bergoyang/terisak lama. Di urutan asli ia varian ke-17, jadi praktis
+        // tidak pernah tampil; sekarang ia sengaja ditaruh paling depan rotasi,
+        // baru varian lain menyusul berurutan. Sad_16 (1,6 s) ikut didahulukan
+        // supaya isakan panjang juga cepat terlihat.
+        names: ['Sad_11', 'Sad_16'].concat(
+            animFamily('Sad_', 1, 17).filter(n => n !== 'Sad_11' && n !== 'Sad_16')
+        ),
         voice: ['Defeat2', 'Die1']
     },
     makan: {
