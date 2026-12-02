@@ -732,7 +732,10 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        voice: ['Spawn1', 'Spawn2', 'AsideGet']
+        // Baris kaget/protes: "뭐야?" dan "뿌에엥 당기지 마~!".
+        // Spawn1/2 dan AsideGet adalah baris pembuka & cerita — Spawn2 = "하!하!하!"
+        // (tawa sombong), jadi tidak dipakai lagi di sini.
+        voice: ['Touch2', 'Touch1']
     },
     kesal: {
         label: 'Kesal', icon: '💢', fx: 'sweat', burst: 5,
@@ -1102,7 +1105,7 @@ const ANIM_VOICE_MAP = {
     // Animasi reaksi klik / tap
     Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
-    Surprise_1: ['Spawn1', 'Spawn2', 'AsideGet'],
+    Surprise_1: ['Touch2', 'Touch1'],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
     Eat_1: ['Affinity6', 'Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
