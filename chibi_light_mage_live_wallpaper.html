@@ -232,28 +232,49 @@
             transition: opacity 0.3s ease;
         }
 
-        /* Subtitle dialog Erpin (terjemahan Indonesia) */
+        /* Subtitle dialog Erpin: balon percakapan ala manga di atas kepalanya.
+           Posisi kiri/atas di-set dari JS mengikuti tulang Character_Pat (ubun-ubun). */
         #voice-subtitle {
             position: fixed;
             left: 50%;
-            bottom: 96px;
+            top: 40%;
             z-index: 48;
-            max-width: min(640px, calc(100vw - 40px));
-            padding: 8px 15px;
-            border-radius: 14px;
-            color: #fff7ed;
-            font-size: 13px;
-            line-height: 1.45;
+            max-width: min(360px, 62vw);
+            padding: 8px 14px;
+            border-radius: 15px;
+            border: 2px solid rgba(58, 40, 30, 0.62);
+            background: #fffdf5;
+            color: #2a1d16;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.42;
             text-align: center;
-            text-shadow: 0 1px 2px rgba(20, 14, 30, 0.55);
-            transform: translate(-50%, 6px);
+            letter-spacing: 0.1px;
+            box-shadow: 0 6px 16px rgba(24, 16, 34, 0.22);
+            transform: translate(-50%, -100%) scale(0.94);
+            transform-origin: 50% 100%;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.22s ease, transform 0.22s ease;
+            transition: opacity 0.18s ease, transform 0.18s ease;
         }
         #voice-subtitle.show {
             opacity: 1;
-            transform: translate(-50%, 0);
+            transform: translate(-50%, -100%) scale(1);
+        }
+        /* Ekor balon menunjuk ke kepala Erpin, ikut bergeser kalau balon mentok tepi layar */
+        #voice-subtitle::after {
+            content: '';
+            position: absolute;
+            left: clamp(16px, var(--tail-x, 50%), calc(100% - 16px));
+            bottom: -8px;
+            width: 14px;
+            height: 14px;
+            margin-left: -7px;
+            background: #fffdf5;
+            border-right: 2px solid rgba(58, 40, 30, 0.62);
+            border-bottom: 2px solid rgba(58, 40, 30, 0.62);
+            border-bottom-right-radius: 3px;
+            transform: rotate(45deg);
         }
 
         /* Vignette sinematik agar karakter & balkon lebih fokus */
@@ -461,7 +482,7 @@
     </div>
 
     <!-- Subtitle dialog Erpin (Bahasa Indonesia) -->
-    <div id="voice-subtitle" class="glass-pill" aria-live="polite"></div>
+    <div id="voice-subtitle" aria-live="polite"></div>
 
     <!-- Toggle panel: bulatan transparan di pojok kanan atas -->
     <button id="ui-toggle" type="button" aria-label="Tampilkan panel kontrol" aria-expanded="false">✦</button>
@@ -1286,10 +1307,46 @@ function showVoiceSubtitle(baseKey, audio, skinIdx) {
     el.classList.add('show');
     subtitleOwnerAudio = audio || null;
     if (subtitleTimer !== null) clearTimeout(subtitleTimer);
+    positionVoiceSubtitle();
     // Jaring pengaman kalau event "ended" tidak pernah datang.
     subtitleTimer = setTimeout(() => {
         if (!audio || audio.ended || audio.paused) hideVoiceSubtitle();
     }, 12000);
+}
+
+/**
+ * Tempelkan balon dialog tepat di atas ubun-ubun Erpin.
+ * "Character_Pat" ada di puncak kepala, "Head" di dagu, jadi balon diletakkan
+ * sedikit di atas Character_Pat dan ekornya digeser supaya tetap menunjuk kepala
+ * saat balon terpaksa digeser menjauh dari tepi layar.
+ */
+function positionVoiceSubtitle() {
+    const el = document.getElementById('voice-subtitle');
+    if (!el || !el.classList.contains('show')) return;
+
+    const head = getBoneScreenPos('Head');
+    const top = getBoneScreenPos('Character_Pat');
+    const rect = erpinStage.getBoundingClientRect();
+
+    const headX = head ? head.x : rect.left + rect.width * 0.5;
+    const headTopY = top ? top.y : (head ? head.y - rect.height * 0.16 : rect.top + rect.height * 0.3);
+
+    const gap = 8;
+    const bubbleW = el.offsetWidth;
+    const bubbleH = el.offsetHeight;
+    const margin = 10;
+    const halfSpan = bubbleW / 2 + margin;
+
+    // Jangan sampai balon keluar layar secara horizontal.
+    const cx = Math.min(Math.max(headX, halfSpan), window.innerWidth - halfSpan);
+    // Kalau kepalanya mepet atas layar, dorong balon tetap kelihatan penuh.
+    const bottomY = Math.max(headTopY - gap, bubbleH + margin);
+
+    el.style.left = `${Math.round(cx)}px`;
+    el.style.top = `${Math.round(bottomY)}px`;
+
+    const tailPercent = 50 + ((headX - cx) / bubbleW) * 100;
+    el.style.setProperty('--tail-x', `${tailPercent.toFixed(1)}%`);
 }
 
 // Satu pintu untuk memasang voice aktif + membersihkannya saat selesai/error.
@@ -3086,6 +3143,9 @@ function animate(timestamp) {
 
     // Efek partikel & indikator cubitan
     updateAndDrawFx(t, dt);
+
+    // Balon dialog ikut kepala Erpin saat animasi berjalan
+    positionVoiceSubtitle();
 
     requestAnimationFrame(animate);
 }
