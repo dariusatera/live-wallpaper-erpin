@@ -780,12 +780,15 @@ const REACTION_FAMILIES = {
     kaget: {
         label: 'Kaget', icon: '❗', fx: 'sparkle', burst: 4,
         names: animFamily('Surprise_', 1, 7),
-        // Terkejut: pekik panik "큰일이야!" (Affinity1_2) lalu Erpin refleks
-        // memperkenalkan diri dengan gaya (Spawn1).
-        // Touch1/Touch2 dibuang dari sini: isinya soal ditarik/cubit ("뿌에엥 당기지 마~!",
-        // "뭐야? 꼬집기 전 준비 동작이야?") jadi aneh untuk reaksi kaget.
-        // Spawn2 tetap tidak dipakai: itu tawa sombong "하!하!하!".
-        voice: ['Affinity1_2', 'Spawn1']
+        // Aset Erpin tidak punya satu pun dialog "kaget": 73 barisnya semuanya
+        // afinitas, seremoni, atau reaksi cubit/tarik. Baris yang mirip pun salah
+        // rasa — Touch1/2 soal ditarik & dicubit, Spawn2 tawa sombong, Spawn1
+        // pengumuman panggung. Jadi reaksi kaget memakai pekik kaget sintetis
+        // (playStartleYelp) dengan balon pendek, tanpa meminjam dialog lain.
+        voice: [],
+        sfx: 'startle',
+        subtitle: 'Hah—?!',
+        subtitleMs: 1500
     },
     kesal: {
         label: 'Kesal', icon: '💢', fx: 'sweat', burst: 5,
@@ -876,7 +879,13 @@ function triggerReaction(familyKey, clientX, clientY) {
     clearTimeout(reactionTimer);
     clearFoodProp();
     playAnimSafe([animName], family.loop === true, 0.12);
-    playErpinVoiceFromPool(familyKey, family.voice, { force: true });
+    if (family.voice && family.voice.length) {
+        playErpinVoiceFromPool(familyKey, family.voice, { force: true });
+    } else if (family.subtitle) {
+        // Tanpa dialog: balon tetap muncul mengikuti pekik kagetnya.
+        stopErpinVoice();
+        showSubtitleText(family.subtitle, null, family.subtitleMs);
+    }
 
     const anim = player && player.skeleton ? player.skeleton.data.findAnimation(animName) : null;
     scheduleReturnToIdle(family.holdMs || (anim ? Math.max(1200, anim.duration * 1000) : 2000));
@@ -891,6 +900,7 @@ function triggerReaction(familyKey, clientX, clientY) {
     spawnFxParticle(fxX, fxY - 10, family.fx, family.burst);
     if (family.impact) playImpactFx(fxX, fxY);
     if (family.sfx === 'growl') playHungryGrowl();
+    if (family.sfx === 'startle') playStartleYelp();
     showToast(`${family.icon} ${family.label} · ${animName}`);
     return animName;
 }
@@ -958,6 +968,55 @@ function playImpactThud() {
         noise.buffer = buffer;
         noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
         noise.start(now);
+    } catch (e) {}
+}
+
+// Pekik kaget singkat: nada naik cepat lalu turun, plus desis napas kecil.
+// Dipakai karena aset voice Erpin tidak punya dialog "kaget" sama sekali.
+function playStartleYelp() {
+    const audioCtx = getSfxContext();
+    if (!audioCtx) return;
+    try {
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.07);
+        osc.frequency.exponentialRampToValueAtTime(740, now + 0.22);
+
+        filter.type = 'bandpass';
+        filter.frequency.value = 1500;
+        filter.Q.value = 1.1;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.17 * state.voiceVolume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
+
+        osc.connect(filter).connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+
+        // Desis napas pendek setelah pekik.
+        const dur = 0.12;
+        const frames = Math.ceil(audioCtx.sampleRate * dur);
+        const buffer = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < frames; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / frames, 3);
+        }
+        const noise = audioCtx.createBufferSource();
+        const noiseGain = audioCtx.createGain();
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = 'highpass';
+        noiseFilter.frequency.value = 900;
+        noiseGain.gain.value = 0.07 * state.voiceVolume;
+        noise.buffer = buffer;
+        noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
+        noise.start(now + 0.05);
     } catch (e) {}
 }
 
@@ -1165,7 +1224,8 @@ const ANIM_VOICE_MAP = {
     // Animasi reaksi klik / tap
     Shy_1: ['Affinity2', 'Affinity3', 'Affinity5'],
     Happy_1: ['Victory1', 'Victory2', 'LevelUp', 'HeroUpgrade', 'Affinity4'],
-    Surprise_1: ['Affinity1_2', 'Spawn1'],
+    // Animasi kaget tidak punya dialog yang cocok di aset; suaranya dibuat di playStartleYelp.
+    Surprise_1: [],
     Angry_1: ['Defeat1', 'Defeat2', 'Die1', 'Die2'],
     Eat_1: ['Affinity7', 'Equipment'],
     Bbang_1: ['HeroSkill', 'AsideUpgrade', 'Trickcal1'],
@@ -1295,13 +1355,11 @@ function hideVoiceSubtitle() {
     }
 }
 
-// Tampilkan terjemahan baris yang sedang berbunyi; hilang saat audionya selesai.
-function showVoiceSubtitle(baseKey, audio, skinIdx) {
+// Tempelkan satu kalimat ke balon. Tanpa audio (mis. pekik kaget sintetis),
+// balon hilang sendiri setelah holdMs.
+function showSubtitleText(text, audio, holdMs) {
     const el = document.getElementById('voice-subtitle');
     if (!el) return;
-    const hasSkinVariant = skinIdx >= 1 && skinIdx <= 3 && SKIN_VOICED_BASES.has(baseKey);
-    const key = hasSkinVariant ? `${baseKey}_Skin${skinIdx}` : baseKey;
-    const text = VOICE_SUBTITLES[key] || VOICE_SUBTITLES[baseKey];
     if (!text) {
         hideVoiceSubtitle();
         return;
@@ -1314,7 +1372,14 @@ function showVoiceSubtitle(baseKey, audio, skinIdx) {
     // Jaring pengaman kalau event "ended" tidak pernah datang.
     subtitleTimer = setTimeout(() => {
         if (!audio || audio.ended || audio.paused) hideVoiceSubtitle();
-    }, 12000);
+    }, audio ? 12000 : Math.max(900, holdMs || 1600));
+}
+
+// Tampilkan terjemahan baris yang sedang berbunyi; hilang saat audionya selesai.
+function showVoiceSubtitle(baseKey, audio, skinIdx) {
+    const hasSkinVariant = skinIdx >= 1 && skinIdx <= 3 && SKIN_VOICED_BASES.has(baseKey);
+    const key = hasSkinVariant ? `${baseKey}_Skin${skinIdx}` : baseKey;
+    showSubtitleText(VOICE_SUBTITLES[key] || VOICE_SUBTITLES[baseKey], audio, 1600);
 }
 
 /**
