@@ -968,9 +968,32 @@ function playImpactThud() {
     } catch (e) {}
 }
 
-// Pekik kaget singkat: nada naik cepat lalu turun, plus desis napas kecil.
-// Dipakai karena aset voice Erpin tidak punya dialog "kaget" sama sekali.
+// Pekik kaget memakai suara Erpin sendiri: potongan 0,43 detik pertama dialog
+// "뭐야?⋯" (Touch2) yang sudah dipotong ke Voice_Erpin_Startle.ogg per bahasa.
+// Jadi timbre-nya persis suara Erpin, bukan nada sintetis.
+let startleAudio = null;
 function playStartleYelp() {
+    if (state.voiceLang === 'off') return;
+    if (startleAudio) {
+        try { startleAudio.pause(); } catch (e) {}
+        startleAudio = null;
+    }
+    try {
+        const folder = state.voiceLang === 'jpn' ? 'jp' : 'kr';
+        const audio = new Audio(`${VOICE_BASE_DIR}/${folder}/Voice_Erpin_Startle.ogg`);
+        audio.volume = state.voiceVolume;
+        startleAudio = audio;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => playStartleSynth());
+        }
+    } catch (e) {
+        playStartleSynth();
+    }
+}
+
+// Cadangan kalau file potongan suara tidak ada: pekik kaget sintetis.
+function playStartleSynth() {
     const audioCtx = getSfxContext();
     if (!audioCtx) return;
     try {
